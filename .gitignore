@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# Environment & Sensitive Keys
+.env
+.env.*
+*.key
+*.pem
+*.cert
+serviceAccountKey.json
+
+# Dependencies & Build
+node_modules/
+dist/
+build/

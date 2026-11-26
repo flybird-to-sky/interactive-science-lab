@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>互動科學數位實驗室 | Interactive Science Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --card-hover-border: rgba(99, 102, 241, 0.5);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0%, transparent 100%);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.75rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(16px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--card-hover-border);
+      box-shadow: 0 12px 30px -10px var(--accent-glow);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-icon {
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+    }
+
+    .card p {
+      font-size: 0.925rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+
+    .card-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: #a5b4fc;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .card-action svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .card-action svg {
+      transform: translateX(4px);
+    }
+
+    .card.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .card.disabled::before {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 2rem; }
+      .container { padding: 1.5rem 1rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-pill">
+        <span>⚛️</span>
+        <span>HTML5 物理演算 · 跨平台互動課堂</span>
+      </div>
+      <h1>互動科學數位實驗室</h1>
+      <p class="subtitle">專為中學自然科學與理化教學打造的即時光學模擬與互動實驗平台</p>
+    </header>
+
+    <div class="section-title">
+      <span>🌈</span>
+      <span>光與視覺探索 (Optics & Vision)</span>
+    </div>
+
+    <div class="grid">
+      <!-- 實驗 1: 彩虹光學 -->
+      <a href="optics/rainbow/" class="card">
+        <div>
+          <span class="card-icon">🌈</span>
+          <div><span class="card-tag">光學 · 折射與全反射</span></div>
+          <h3>彩虹水滴光學模擬</h3>
+          <p>即時水滴幾何光路追蹤！動態調整太陽光入射角，即時呈現主虹（一次全反射）與副虹霓（二次全反射）的色散光譜排列機制。</p>
+        </div>
+        <div class="card-action">
+          <span>開啟實驗模擬器</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </div>
+      </a>
+
+      <!-- 實驗 2: 三稜鏡色散 -->
+      <a href="optics/prism/" class="card">
+        <div>
+          <span class="card-icon">🔺</span>
+          <div><span class="card-tag">光學 · 牛頓色散實驗</span></div>
+          <h3>三稜鏡色散與光譜折射</h3>
+          <p>重現牛頓經典分光實驗。以斯乃爾定律 (Snell's Law) 精密演算紅至紫 7 色不同波長的偏折角，支援單色光與複色白光切換。</p>
+        </div>
+        <div class="card-action">
+          <span>開啟實驗模擬器</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </div>
+      </a>
+
+      <!-- 實驗 3: 眼睛晶狀體調焦 -->
+      <a href="optics/eye-vision/" class="card">
+        <div>
+          <span class="card-icon">👁️</span>
+          <div><span class="card-tag">光學 · 透鏡成像與視力保健</span></div>
+          <h3>眼睛晶狀體調焦模擬器</h3>
+          <p>專為課堂大螢幕投影避讓優化。即時呈現正常眼、近視眼、遠視眼三眼動態調焦與成像，支援凹凸透鏡鏡片矯正與屈光度調節。</p>
+        </div>
+        <div class="card-action">
+          <span>開啟實驗模擬器</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </div>
+      </a>
+    </div>
+
+    <div class="section-title">
+      <span>🚀</span>
+      <span>未來主題擴充預告 (Roadmap)</span>
+    </div>
+
+    <div class="grid">
+      <div class="card disabled">
+        <div>
+          <span class="card-icon">🔍</span>
+          <div><span class="card-tag">單元規劃中</span></div>
+          <h3>凸透鏡成像動態實驗</h3>
+          <p>物距與像距 (p-q) 即時軌跡、正立放大虛像與倒立實像光路無級縮放。</p>
+        </div>
+        <div class="card-action">
+          <span>即將推出</span>
+        </div>
+      </div>
+
+      <div class="card disabled">
+        <div>
+          <span class="card-icon">🌡️</span>
+          <div><span class="card-tag">單元規劃中</span></div>
+          <h3>熱量與比熱平衡演算</h3>
+          <p>冷熱水混合熱平衡、物質比熱吸放熱即時溫度曲線繪製。</p>
+        </div>
+        <div class="card-action">
+          <span>即將推出</span>
+        </div>
+      </div>
+
+      <div class="card disabled">
+        <div>
+          <span class="card-icon">⚡</span>
+          <div><span class="card-tag">單元規劃中</span></div>
+          <h3>基本電路與歐姆定律</h3>
+          <p>串並聯電阻、電流計與電壓表接線模擬與動態水流可視化。</p>
+        </div>
+        <div class="card-action">
+          <span>即將推出</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>互動科學數位實驗室 (Interactive Science Lab) · 專為中學自然科教學研發</p>
+    <p style="margin-top: 0.3rem;">純 HTML5 Canvas 渲染 · 支援觸控螢幕、平板與智慧大螢幕投影</p>
+  </footer>
+</body>
+</html>

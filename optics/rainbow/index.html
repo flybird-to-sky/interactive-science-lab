@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新泰國中理化 — 彩虹與霓的光學原理全方位互動系統</title>
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --panel-bg: #1e293b;
+      --panel-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--panel-border);
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+
+    header h1 span.badge {
+      background: linear-gradient(135deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* 頂部三視角切換導航分頁 */
+    .view-tabs {
+      display: flex;
+      background: #1e293b;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 51px);
+      position: relative;
+    }
+
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      background: #070b14;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 側邊控制面板 */
+    aside {
+      width: 370px;
+      background: rgba(30, 41, 59, 0.96);
+      backdrop-filter: blur(8px);
+      border-left: 1px solid var(--panel-border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-group {
+      background: #0f172a;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .slider-label .value {
+      color: var(--text-main);
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    input[type=range] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #334155;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+      transition: transform 0.1s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .2s;
+      border-radius: 20px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-switch {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider-switch:before {
+      transform: translateX(16px);
+    }
+
+    .concept-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .concept-card h3 {
+      font-size: 0.86rem;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .concept-card ul {
+      padding-left: 18px;
+      color: #cbd5e1;
+    }
+
+    .concept-card li {
+      margin-bottom: 4px;
+    }
+
+    .highlight-gold {
+      color: #facc15;
+      font-weight: 700;
+    }
+
+    .highlight-red {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .highlight-violet {
+      color: #c084fc;
+      font-weight: 700;
+    }
+
+    .hud-tip {
+      position: absolute;
+      bottom: 14px;
+      left: 18px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #f8fafc;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+    }
+
+    /* 中央氣象署科普教材連結 (Header) */
+    .cwa-header-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .cwa-header-link:hover {
+      background: rgba(14, 165, 233, 0.3);
+      color: #f0f9ff;
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    /* 中央氣象署真實大氣實景觀測圖卡 (Aside) */
+    .cwa-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cwa-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cwa-card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cwa-badge {
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .cwa-img-container {
+      position: relative;
+      width: 100%;
+      height: 160px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      cursor: pointer;
+      background: #0f172a;
+    }
+
+    .cwa-img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+      display: block;
+    }
+
+    .cwa-img-container:hover img {
+      transform: scale(1.04);
+    }
+
+    .cwa-img-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 6px 8px;
+      background: linear-gradient(transparent, rgba(15, 23, 42, 0.85));
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #bae6fd;
+    }
+
+    .cwa-caption {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .cwa-caption-sub {
+      color: #94a3b8;
+      font-size: 0.72rem;
+      margin-top: 3px;
+    }
+
+    .cwa-read-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .cwa-read-btn:hover {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    /* Lightbox 全螢幕照片放大模態視窗 */
+    .lightbox-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .lightbox-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 920px;
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: modalFadeIn 0.25s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .lightbox-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lightbox-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-close {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lightbox-close:hover {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+    }
+
+    .lightbox-img-wrap {
+      width: 100%;
+      max-height: 60vh;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      background: #000;
+    }
+
+    .lightbox-img-wrap img {
+      width: 100%;
+      height: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+    }
+
+    .lightbox-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lightbox-desc {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      background: #1e293b;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border-left: 3px solid #38bdf8;
+    }
+
+    .lightbox-btn {
+      align-self: flex-end;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0284c7;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .lightbox-btn:hover {
+      background: #0369a1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <h1>🌈 彩虹與霓的幾何光學全方位模擬 <span class="badge">八年級理化光學篇</span></h1>
+      <a href="https://edu.cwa.gov.tw/PopularScience/wt/wt_16.html" target="_blank" rel="noopener noreferrer" class="cwa-header-link" title="前往中央氣象署數位科普網閱讀《光象—虹、霓、暈、華》完整文章">
+        📖 氣象署科普教材 ↗
+      </a>
+    </div>
+
+    <!-- 三視角切換標籤 -->
+    <div class="view-tabs">
+      <button class="tab-btn active" id="tab-micro" onclick="switchView('micro')">🔬 視角一：微觀水滴 (拉光線/調大小)</button>
+      <button class="tab-btn" id="tab-ground" onclick="switchView('ground')">🚶 視角二：地面巨觀 (探測七色雨滴)</button>
+      <button class="tab-btn" id="tab-plane" onclick="switchView('plane')">✈️ 視角三：飛機第一視角 (駕駛艙/機窗)</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="canvas-container">
+      <canvas id="mainCanvas"></canvas>
+      <div class="hud-tip" id="hud-message">💡 提示：載入中...</div>
+    </div>
+
+    <aside>
+      <!-- 通用全局設定：色散展開放大倍率 (限定上限，鎖定亞歷山大暗帶永不重疊) -->
+      <div class="control-group">
+        <div class="section-title">🌈 色散展開放大倍率 (拉大色光範圍)</div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>色光展開倍率 (教學放大)</span>
+            <span class="value" id="val-dispersion">2.8x</span>
+          </div>
+          <input type="range" id="slider-dispersion" min="1.0" max="4.0" step="0.1" value="2.8" oninput="updateDispersion(this.value)">
+        </div>
+        <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 6px; line-height: 1.4;">
+          * 已限定上限，保留亞歷山大暗帶間距，確保主虹與霓永不交疊。
+        </div>
+      </div>
+
+      <!-- 視角一專屬控制器 (微觀水滴) -->
+      <div class="control-group" id="controls-micro">
+        <div class="section-title">🔬 微觀水滴光路控制</div>
+        <div class="btn-grid">
+          <button class="btn active" id="btn-primary" onclick="setRainbowType('primary')">🌈 主虹 (兩折一反)</button>
+          <button class="btn" id="btn-secondary" onclick="setRainbowType('secondary')">☁️ 霓 / 副虹 (兩折二反)</button>
+        </div>
+        
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>☀️ 太陽光入射高度 (可直接拖曳畫布光線)</span>
+            <span class="value" id="val-inlet">0.86 R</span>
+          </div>
+          <input type="range" id="slider-inlet" min="0.30" max="0.95" step="0.01" value="0.86" oninput="updateInlet(this.value)">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>💧 雨滴大小 (半徑 R)</span>
+            <span class="value" id="val-radius">175 px</span>
+          </div>
+          <input type="range" id="slider-radius" min="120" max="240" step="2" value="175" oninput="updateDropletRadius(this.value)">
+        </div>
+
+        <button class="btn" style="width: 100%; margin-top: 8px;" onclick="resetDescartesRay()">🎯 最佳彩虹集中角 (笛卡兒角)</button>
+        
+        <div style="font-size: 0.75rem; color: #38bdf8; margin-top: 8px; line-height: 1.4;">
+          💡 <strong>操作提示</strong>：可以直接用滑鼠/手指在畫布上按住<strong>左側太陽光白線或黃色圓點上下拖曳</strong>，即時探索入射角與出射偏向！
+        </div>
+      </div>
+
+      <!-- 視角二專屬控制器 (地面人走彩虹動 ＆ 探測七彩雨滴) -->
+      <div class="control-group" id="controls-ground" style="display: none;">
+        <div class="section-title">🚶 地面視角：互動探索控制</div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>觀察者位置 (前後移動)</span>
+            <span class="value" id="val-person-pos">中段</span>
+          </div>
+          <input type="range" id="slider-person" min="80" max="650" value="260" oninput="updatePersonPos(this.value)">
+        </div>
+        <div class="btn-grid" style="margin-top: 8px;">
+          <button class="btn" onclick="stepPerson(-40)">⬅️ 往後退</button>
+          <button class="btn" onclick="stepPerson(40)">➡️ 往前進</button>
+        </div>
+        <div style="font-size: 0.76rem; color: #38bdf8; margin-top: 8px; line-height: 1.4;">
+          💡 <strong>精準探測雨滴器</strong>：<br>
+          1. 可以在畫布上<strong>直接按住人左右拖動</strong>。<br>
+          2. 按住金黃色<strong>「💧 探測雨滴」上下左右拖動至彩虹光環</strong>，精準探測 <strong>紅(42.4°)、橙、黃、綠、藍、靛、紫(40.4°)</strong> 完整 7 種顏色！
+        </div>
+      </div>
+
+      <!-- 視角三專屬控制器 (飛機第一人稱視角：駕駛艙 / 機窗) -->
+      <div class="control-group" id="controls-plane" style="display: none;">
+        <div class="section-title">✈️ 飛機第一視角觀察方式</div>
+        <div class="btn-grid">
+          <button class="btn active" id="btn-view-cockpit" onclick="setPlaneViewMode('cockpit')">👨‍✈️ 駕駛艙正前方</button>
+          <button class="btn" id="btn-view-window" onclick="setPlaneViewMode('window')">💺 客艙窗戶往外看</button>
+        </div>
+
+        <div class="slider-item" style="margin-top: 10px;">
+          <div class="slider-label">
+            <span>飛機航行深度 (視野推進)</span>
+            <span class="value" id="val-plane-dist">標準</span>
+          </div>
+          <input type="range" id="slider-plane" min="0.7" max="1.4" step="0.05" value="1.0" oninput="updatePlaneDist(this.value)">
+        </div>
+        <div class="btn-grid" style="margin-top: 8px;">
+          <button class="btn" onclick="stepPlane(-0.15)">⏬ 飛機後退</button>
+          <button class="btn" onclick="stepPlane(0.15)">⏫ 飛機前進</button>
+        </div>
+        <div style="font-size: 0.76rem; color: #38bdf8; margin-top: 8px; line-height: 1.4;">
+          💡 <strong>沉浸式第一人稱體驗</strong>：<br>
+          • <strong>駕駛艙</strong>：透過飛機擋風玻璃與前艙抬頭顯示 HUD，正對前方雲海中的 360° 全圓彩虹！<br>
+          • <strong>客艙窗</strong>：透過經典機窗，看見窗外傾斜大機翼、發動機與斜下方壯闊彩虹！
+        </div>
+      </div>
+
+      <!-- 視覺開關 -->
+      <div class="control-group">
+        <div class="section-title">👁️ 視覺輔助開關</div>
+        <div class="toggle-row">
+          <span>✨ 顯示光線光學光暈 (Glow)</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-waves" checked onchange="redraw()">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>🌧️ 下雨動態特效</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-rain" checked onchange="toggleRain(this.checked)">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>📐 標註偏折角度與法線</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-annotations" checked onchange="redraw()">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 理化觀念小卡 (動態切換內容) -->
+      <div class="concept-card" id="card-concept">
+        <h3>📖 段考核心彩虹觀念</h3>
+        <div id="concept-content">
+          <!-- JS 動態更換 -->
+        </div>
+      </div>
+
+      <!-- 中央氣象署真實大氣實景觀測圖卡 -->
+      <div class="cwa-card">
+        <div class="cwa-card-header">
+          <div class="cwa-card-title">
+            <span>📸 真實大氣觀測：虹與霓</span>
+          </div>
+          <span class="cwa-badge">中央氣象署</span>
+        </div>
+        <div class="cwa-img-container" onclick="openLightbox()" title="點擊放大檢視實拍大圖">
+          <img 
+            id="cwa-rainbow-img" 
+            src="cwa_rainbow_01.png" 
+            onerror="this.onerror=null; this.src='https://edu.cwa.gov.tw/PopularScience/images/02_SubjectMaterial/02_weather/02_weather_75/02_weather_75_01.jpg'" 
+            alt="臺灣上空所拍攝的虹與霓。"
+          />
+          <div class="cwa-img-overlay">
+            <span>🔍 點擊看大圖</span>
+          </div>
+        </div>
+        <div class="cwa-caption">
+          <strong>臺灣上空所拍攝的虹與霓</strong>
+          <div class="cwa-caption-sub">真實大氣實拍：內圈主虹（外紅內紫）、外圈霓（外紫內紅），兩者之間為清晰的亞歷山大暗帶。</div>
+        </div>
+        <a href="https://edu.cwa.gov.tw/PopularScience/wt/wt_16.html" target="_blank" rel="noopener noreferrer" class="cwa-read-btn">
+          🌐 閱讀氣象署原文：光象—虹、霓、暈、華 ↗
+        </a>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+    const hudMessage = document.getElementById('hud-message');
+
+    // 全局狀態
+    let state = {
+      currentView: 'micro', // 'micro', 'ground', 'plane'
+      dispersionScale: 2.8, // 色散展開放大倍率 (1.0 ~ 4.0)
+      showWaves: true,
+      showRain: true,
+      showAnnotations: true,
+      time: 0,
+
+      // 視角一：微觀
+      rainbowType: 'primary', // 'primary' (主虹), 'secondary' (霓)
+      inletNormH: 0.86,       // 入射高度比率 (0.3 ~ 0.95)
+      dropletRadius: 175,     // 水滴半徑 (px)
+
+      // 視角二：地面
+      personX: 260,
+      probeDroplet: { x: 540, y: 220 }, // 可自由拖曳的探測雨滴
+      rainParticles: [],
+      dropletsGrid: [],
+
+      // 視角三：飛機第一人稱
+      planePerspective: 'cockpit', // 'cockpit' (駕駛艙), 'window' (客艙窗)
+      planeZoom: 1.0
+    };
+
+    // 拖曳狀態追蹤: null, 'sunRay', 'person', 'probeDroplet'
+    let dragTarget = null;
+
+    // 七彩光譜定義 (波長由長至短: 紅 -> 紫)
+    const SPECTRUM = [
+      { name: '紅光', short: '紅', lambda: 700, wavePx: 38, baseN: 1.331, color: '#ff2222', glow: 'rgba(255, 34, 34, 0.9)', angle: 42.4 },
+      { name: '橙光', short: '橙', lambda: 620, wavePx: 34, baseN: 1.333, color: '#ff8800', glow: 'rgba(255, 136, 0, 0.9)', angle: 42.1 },
+      { name: '黃光', short: '黃', lambda: 580, wavePx: 30, baseN: 1.335, color: '#ffea00', glow: 'rgba(255, 234, 0, 0.9)', angle: 41.7 },
+      { name: '綠光', short: '綠', lambda: 530, wavePx: 26, baseN: 1.338, color: '#00ff44', glow: 'rgba(0, 255, 68, 0.9)', angle: 41.4 },
+      { name: '藍光', short: '藍', lambda: 480, wavePx: 22, baseN: 1.341, color: '#00d0ff', glow: 'rgba(0, 208, 255, 0.9)', angle: 41.1 },
+      { name: '靛光', short: '靛', lambda: 440, wavePx: 19, baseN: 1.343, color: '#4455ff', glow: 'rgba(68, 85, 255, 0.9)', angle: 40.7 },
+      { name: '紫光', short: '紫', lambda: 405, wavePx: 16, baseN: 1.344, color: '#c026d3', glow: 'rgba(192, 38, 211, 0.9)', angle: 40.4 }
+    ];
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      initRainParticles(rect.width, rect.height);
+      initDropletsGrid(rect.width, rect.height);
+      redraw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function getWaterIndex(spec) {
+      const baseMid = 1.338;
+      const diff = (spec.baseN - baseMid);
+      return baseMid + diff * state.dispersionScale;
+    }
+
+    function initRainParticles(w, h) {
+      state.rainParticles = [];
+      for (let i = 0; i < 110; i++) {
+        state.rainParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          speed: 7 + Math.random() * 8,
+          len: 12 + Math.random() * 14
+        });
+      }
+    }
+
+    function initDropletsGrid(w, h) {
+      state.dropletsGrid = [];
+      const cols = 8;
+      const rows = 4;
+      const startX = w * 0.40;
+      const endX = w * 0.88;
+      const startY = h * 0.16;
+      const endY = h * 0.54;
+
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          const jitterX = (Math.random() - 0.5) * 20;
+          const jitterY = (Math.random() - 0.5) * 15;
+          const x = startX + (c / (cols - 1)) * (endX - startX) + jitterX;
+          const y = startY + (r / (rows - 1)) * (endY - startY) + jitterY;
+          state.dropletsGrid.push({ x, y });
+        }
+      }
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${viewName}`).classList.add('active');
+
+      document.getElementById('controls-micro').style.display = viewName === 'micro' ? 'block' : 'none';
+      document.getElementById('controls-ground').style.display = viewName === 'ground' ? 'block' : 'none';
+      document.getElementById('controls-plane').style.display = viewName === 'plane' ? 'block' : 'none';
+
+      updateConceptCard();
+      redraw();
+    }
+
+    function setPlaneViewMode(mode) {
+      state.planePerspective = mode;
+      document.querySelectorAll('#btn-view-cockpit, #btn-view-window').forEach(b => b.classList.remove('active'));
+      if (mode === 'cockpit') {
+        document.getElementById('btn-view-cockpit').classList.add('active');
+      } else {
+        document.getElementById('btn-view-window').classList.add('active');
+      }
+      updateConceptCard();
+      redraw();
+    }
+
+    function updateConceptCard() {
+      const container = document.getElementById('concept-content');
+      if (state.currentView === 'micro') {
+        container.innerHTML = `
+          <ul>
+            <li><strong>主虹（Rainbow）</strong>：光在水滴中經歷<strong>「兩次折射 ＋ 一次反射」</strong>。</li>
+            <li>出射角集中於約 <span class="highlight-gold">42°</span>（紅光偏折小出射約 42.4° 在上方、紫光約 40.4° 在下方）。</li>
+            <li><strong>霓（Secondary Rainbow）</strong>：光在水滴中經歷<strong>「兩次折射 ＋ 兩次反射」</strong>。</li>
+            <li>霓的出射角約 <span class="highlight-gold">51°</span>，因多一次反射，順序反轉為<strong>外紫內紅</strong>，且光能損耗亮度較暗。</li>
+            <li><strong>手動調整</strong>：直接在畫布拉動平行光，或滑動雨滴半徑調整水滴大小！</li>
+          </ul>
+        `;
+      } else if (state.currentView === 'ground') {
+        container.innerHTML = `
+          <ul>
+            <li><strong>探測七色雨滴</strong>：將金黃雨滴探測器拖曳至彩虹各色光環，能準確探測出 <strong>紅(42.4°) ~ 紫(40.4°)</strong> 7 種折射光！</li>
+            <li><strong>為什麼天上的彩虹外紅內紫？</strong>因為高處水滴以 42.4° 將紅光射入眼，低處水滴以 40.4° 將紫光射入眼。</li>
+            <li><strong>人走彩虹動的物理本質</strong>：彩虹不是天上的固定物體，而是以眼睛為頂點的 <span class="highlight-gold">42° 光錐</span>。</li>
+            <li>當人向前移動時，剛好射入眼睛的是<strong>更前方的新雨滴</strong>，因此彩虹永遠追不到！</li>
+          </ul>
+        `;
+      } else if (state.currentView === 'plane') {
+        container.innerHTML = `
+          <ul>
+            <li><strong>飛機第一視角</strong>：可切換<strong>「👨‍✈️ 駕駛艙前擋」</strong>或<strong>「💺 客艙機窗」</strong>，享受真實坐在機內向外望去的臨場感！</li>
+            <li><strong>高空 360° 全圓彩虹</strong>：居高臨下無地面阻擋，完整展現圓形主虹（外紅內紫）與外圈霓（外紫內紅）。</li>
+            <li><strong>亞歷山大暗帶</strong>：主虹與霓之間的區域因無光線射出，天空呈現明顯的暗環，系統已限定色散倍率確保暗帶清晰可見。</li>
+          </ul>
+        `;
+      }
+    }
+    updateConceptCard();
+
+    function drawSineWave(p1, p2, waveLengthPx, color, glow, amp = 4.0) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 2) return;
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const nx = -uy;
+      const ny = ux;
+
+      const phase = -(state.time * 0.005 * 2 * Math.PI);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+
+      const step = 4;
+      for (let s = 0; s <= dist; s += step) {
+        const offset = amp * Math.sin((s / waveLengthPx) * 2 * Math.PI + phase);
+        const px = p1.x + ux * s + nx * offset;
+        const py = p1.y + uy * s + ny * offset;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function redraw() {
+      const rect = container.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      state.showWaves = document.getElementById('toggle-waves').checked;
+      state.showRain = document.getElementById('toggle-rain').checked;
+      state.showAnnotations = document.getElementById('toggle-annotations').checked;
+
+      if (state.currentView === 'micro') {
+        drawMicroView(w, h);
+      } else if (state.currentView === 'ground') {
+        drawGroundView(w, h);
+      } else if (state.currentView === 'plane') {
+        drawPlaneView(w, h);
+      }
+    }
+
+    // ==========================================
+    // 🔬 視角一：微觀水滴折射光路 (支援可拉光線 & 水滴大小調整)
+    // ==========================================
+    function drawMicroView(w, h) {
+      const cx = w * 0.48;
+      const cy = h * 0.50;
+      const R = state.dropletRadius;
+
+      // 水滴球體
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      const waterGrad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+      waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      waterGrad.addColorStop(0.7, 'rgba(14, 165, 233, 0.15)');
+      waterGrad.addColorStop(1, 'rgba(2, 132, 199, 0.35)');
+      ctx.fillStyle = waterGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.9)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 水滴高光
+      ctx.beginPath();
+      ctx.ellipse(cx - R * 0.5, cy - R * 0.5, R * 0.15, R * 0.08, Math.PI / 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`💧 雨滴剖面 (半徑 R = ${R}px, 折射率 n ≈ 1.33)`, cx, cy + R + 26);
+      ctx.restore();
+
+      const isPrimary = state.rainbowType === 'primary';
+      const hRatio = state.inletNormH; // 入射高度比率 (0.3 ~ 0.95)
+
+      // 太陽平行白光入射線
+      const inY = isPrimary ? (cy - hRatio * R) : (cy + hRatio * R);
+      const xOffset = Math.sqrt(Math.max(0, R * R - (hRatio * R) * (hRatio * R)));
+      const p0 = { x: cx - xOffset, y: inY };
+      const sunStart = { x: Math.max(20, p0.x - 240), y: p0.y };
+
+      // 太陽光線本體
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.lineWidth = 5.5;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(sunStart.x, sunStart.y);
+      ctx.lineTo(p0.x, p0.y);
+      ctx.stroke();
+
+      // 太陽拖曳互動控制手柄 (黃色發光把手)
+      ctx.fillStyle = '#facc15';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.arc(sunStart.x + 30, sunStart.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 上下拖曳指示箭頭
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sunStart.x + 30, sunStart.y - 5); ctx.lineTo(sunStart.x + 30, sunStart.y + 5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('☀️ 太陽平行白光 (按住可上下拖拉)', sunStart.x, sunStart.y - 14);
+      ctx.restore();
+
+      // 各光譜光線計算
+      SPECTRUM.forEach((spec, idx) => {
+        const nWater = getWaterIndex(spec);
+        const sinI = hRatio;
+        const i = Math.asin(sinI);
+        const r = Math.asin(sinI / nWater);
+        const chordL = 2 * R * Math.cos(r);
+
+        if (isPrimary) {
+          // ================= 主虹 (兩折一反) =================
+          const alpha1 = i - r; // 向下偏折進入水滴
+          const d1 = { x: Math.cos(alpha1), y: Math.sin(alpha1) };
+          const p1 = { x: p0.x + chordL * d1.x, y: p0.y + chordL * d1.y };
+
+          // 第一次折射線段 (p0 -> p1 直線)
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 2.4;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 6; }
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // 後壁內反射
+          const n1_in = { x: (cx - p1.x) / R, y: (cy - p1.y) / R };
+          const dot1 = d1.x * n1_in.x + d1.y * n1_in.y;
+          const d2 = { x: d1.x - 2 * dot1 * n1_in.x, y: d1.y - 2 * dot1 * n1_in.y };
+          const p2 = { x: p1.x + chordL * d2.x, y: p1.y + chordL * d2.y };
+
+          // 內反射線段 (p1 -> p2 直線)
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 2.4;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 6; }
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // 第二次折射出射 (偏向角 4r - 2i，朝向左下方出射直線)
+          const thetaRb = 4 * r - 2 * i;
+          const d3 = { x: -Math.cos(thetaRb), y: Math.sin(thetaRb) };
+          const p3 = { x: p2.x + 240 * d3.x, y: p2.y + 240 * d3.y };
+
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 3.0;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 10; }
+          ctx.beginPath();
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // 光線末端標籤
+          if (state.showAnnotations && (idx === 0 || idx === SPECTRUM.length - 1)) {
+            ctx.fillStyle = spec.color;
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText(`${spec.name} (${idx === 0 ? '外圈 42.4°' : '內圈 40.4°'})`, p3.x - 110, p3.y + (idx === 0 ? -8 : 16));
+          }
+
+        } else {
+          // ================= 霓 / 副虹 (兩折二反) =================
+          const alpha1 = -(i - r); // 向上偏折進入水滴
+          const d1 = { x: Math.cos(alpha1), y: Math.sin(alpha1) };
+          const p1 = { x: p0.x + chordL * d1.x, y: p0.y + chordL * d1.y };
+
+          // 第一次折射線段 (p0 -> p1 直線)
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 2.2;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 6; }
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // 反射 1
+          const n1_in = { x: (cx - p1.x) / R, y: (cy - p1.y) / R };
+          const dot1 = d1.x * n1_in.x + d1.y * n1_in.y;
+          const d2 = { x: d1.x - 2 * dot1 * n1_in.x, y: d1.y - 2 * dot1 * n1_in.y };
+          const p2 = { x: p1.x + chordL * d2.x, y: p1.y + chordL * d2.y };
+
+          // 反射線段 1 (p1 -> p2 直線)
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 2.2;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 6; }
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // 反射 2
+          const n2_in = { x: (cx - p2.x) / R, y: (cy - p2.y) / R };
+          const dot2 = d2.x * n2_in.x + d2.y * n2_in.y;
+          const d3 = { x: d2.x - 2 * dot2 * n2_in.x, y: d2.y - 2 * dot2 * n2_in.y };
+          const p3 = { x: p2.x + chordL * d3.x, y: p2.y + chordL * d3.y };
+
+          // 反射線段 2 (p2 -> p3 直線)
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 2.2;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 6; }
+          ctx.beginPath();
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // 第二次折射出射 (霓出射角約 51° 直線)
+          const thetaSec = -(6 * r - 2 * i - Math.PI);
+          const d4 = { x: -Math.cos(thetaSec), y: Math.sin(thetaSec) };
+          const p4 = { x: p3.x + 240 * d4.x, y: p3.y + 240 * d4.y };
+
+          ctx.save();
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = 2.8;
+          if (state.showWaves) { ctx.shadowColor = spec.glow; ctx.shadowBlur = 8; }
+          ctx.beginPath();
+          ctx.moveTo(p3.x, p3.y);
+          ctx.lineTo(p4.x, p4.y);
+          ctx.stroke();
+          ctx.restore();
+
+          if (state.showAnnotations && (idx === 0 || idx === SPECTRUM.length - 1)) {
+            ctx.fillStyle = spec.color;
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText(`${spec.name} (${idx === 0 ? '內圈 50.4°' : '外圈 53.7°'})`, p4.x - 110, p4.y + (idx === 0 ? 16 : -8));
+          }
+        }
+      });
+
+      if (state.showAnnotations) {
+        ctx.save();
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px sans-serif';
+        // 標籤位置調高，絕不與太陽白光拖曳標籤重疊
+        ctx.fillText('① 第一次折射 (進入水滴)', p0.x + 10, isPrimary ? (p0.y - 22) : (p0.y + 25));
+        ctx.fillText(isPrimary ? '② 內壁一次反射' : '② 第一次內反射', cx + R * 0.45, cy - R * 0.35);
+        if (!isPrimary) {
+          ctx.fillText('③ 第二次內反射', cx + R * 0.1, cy + R * 0.7);
+          ctx.fillText('④ 第二次折射出射 (霓: 約 51° 外紫內紅)', cx - R * 0.9, cy + R * 0.65);
+        } else {
+          ctx.fillText('③ 第二次折射出射 (主虹: 約 42° 外紅內紫)', cx - R * 0.9, cy + R * 0.65);
+        }
+        ctx.restore();
+      }
+
+      hudMessage.textContent = isPrimary 
+        ? `🌈 主虹模式：光線在水滴中經歷「兩折一反」，色散集中於約 42° 出射（外紅內紫）。可直接拖曳太陽光或滑動大小！`
+        : `☁️ 霓模式：光線在水滴中經歷「兩折二反」，出射角約 51°（多一次反射，順序反轉為外紫內紅）。可直接拖曳太陽光！`;
+    }
+
+    // ==========================================
+    // 🚶 視角二：地面巨觀 (精準探測七彩雨滴 ＆ 拖曳人)
+    // ==========================================
+    function drawGroundView(w, h) {
+      const groundY = h * 0.78;
+
+      // 天空背景
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, '#0c162c');
+      skyGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, groundY);
+
+      // 地面草地
+      const groundGrad = ctx.createLinearGradient(0, groundY, 0, h);
+      groundGrad.addColorStop(0, '#152e28');
+      groundGrad.addColorStop(1, '#061712');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, groundY, w, h - groundY);
+
+      // 地平線
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(w, groundY); ctx.stroke();
+
+      // 雨絲特效
+      if (state.showRain) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.2;
+        state.rainParticles.forEach(p => {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 3, p.y + p.len);
+          ctx.stroke();
+          p.y += p.speed;
+          if (p.y > groundY) p.y = -10;
+        });
+        ctx.restore();
+      }
+
+      const personX = state.personX;
+      const eyePos = { x: personX, y: groundY - 45 };
+
+      // 天空半圓彩虹 (中心位於地面下，隨人平移)
+      const rainbowCenterX = personX + 320;
+      const rainbowCenterY = groundY + 80;
+      const baseRainbowR = 340;
+      const bandStep = 6.8 * state.dispersionScale;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, groundY);
+      ctx.clip();
+
+      // 正確主虹幾何：外紅 (半徑最大) 內紫 (半徑最小)
+      // idx 0 (紅光) -> baseRainbowR + 3 * bandStep
+      // idx 6 (紫光) -> baseRainbowR - 3 * bandStep
+      SPECTRUM.forEach((spec, idx) => {
+        const ringR = baseRainbowR + (3 - idx) * bandStep;
+        ctx.strokeStyle = spec.color;
+        ctx.lineWidth = Math.max(3.5, bandStep * 1.15);
+        ctx.shadowColor = spec.glow;
+        ctx.shadowBlur = 10;
+        ctx.globalAlpha = 0.80;
+        ctx.beginPath();
+        ctx.arc(rainbowCenterX, rainbowCenterY, ringR, Math.PI, 0);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 背景微雨滴
+      state.dropletsGrid.forEach(drop => {
+        ctx.save();
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+        ctx.beginPath();
+        ctx.arc(drop.x, drop.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // ==========================================
+      // 🌟 探測雨滴器 (七色精確對齊判定)
+      // ==========================================
+      const probe = state.probeDroplet;
+      const distToCenter = Math.hypot(probe.x - rainbowCenterX, probe.y - rainbowCenterY);
+      
+      // 計算探測器相對於彩虹光帶的位置
+      // 外緣 (紅): baseRainbowR + 3.5 * bandStep
+      // 內緣 (紫): baseRainbowR - 3.5 * bandStep
+      const outerR = baseRainbowR + 3.5 * bandStep;
+      const innerR = baseRainbowR - 3.5 * bandStep;
+      const totalWidth = outerR - innerR;
+
+      let activeColor = null;
+      let activeName = '';
+      let isRainbowMatch = false;
+      let probeAngleDeg = 0;
+
+      // 仰角計算
+      const dxEye = probe.x - eyePos.x;
+      const dyEye = eyePos.y - probe.y;
+      if (dxEye > 0) {
+        probeAngleDeg = Math.atan2(dyEye, dxEye) * 180 / Math.PI;
+      }
+
+      if (distToCenter >= innerR && distToCenter <= outerR && probe.y < groundY && probe.x > personX + 40) {
+        isRainbowMatch = true;
+        // 0.0 (最外圈紅) ~ 1.0 (最內圈紫)
+        const rel = (outerR - distToCenter) / totalWidth;
+        const colorIdx = Math.min(6, Math.max(0, Math.floor(rel * 7)));
+        activeColor = SPECTRUM[colorIdx];
+        activeName = `${activeColor.name} (${activeColor.angle.toFixed(1)}°)`;
+      }
+
+      // 繪製探測雨滴 (金黃光環可拖曳)
+      ctx.save();
+      ctx.shadowColor = isRainbowMatch ? activeColor.glow : '#facc15';
+      ctx.shadowBlur = 18;
+
+      ctx.fillStyle = isRainbowMatch ? activeColor.color : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(probe.x, probe.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(probe.x, probe.y, 16, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 標註
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(`💧 探測雨滴 (按住可任意拖拉)`, probe.x + 22, probe.y - 10);
+      if (isRainbowMatch) {
+        ctx.fillStyle = activeColor.color;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(`✨ 射入眼睛：${activeName}`, probe.x + 22, probe.y + 10);
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(`⚠️ 仰角 ${probeAngleDeg.toFixed(1)}° (未在彩虹光帶內，光未進眼)`, probe.x + 22, probe.y + 10);
+      }
+      ctx.restore();
+
+      // 繪製太陽射向探測雨滴的白光
+      const sunStart = { x: probe.x - 180, y: probe.y - 90 };
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(sunStart.x, sunStart.y);
+      ctx.lineTo(probe.x, probe.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // 繪製雨滴出射的光線 (純淨幾何直線光束)
+      if (isRainbowMatch) {
+        ctx.save();
+        ctx.strokeStyle = activeColor.color;
+        ctx.lineWidth = 3.6;
+        if (state.showWaves) {
+          ctx.shadowColor = activeColor.glow;
+          ctx.shadowBlur = 14;
+        }
+        ctx.beginPath();
+        ctx.moveTo(probe.x, probe.y);
+        ctx.lineTo(eyePos.x, eyePos.y);
+        ctx.stroke();
+        ctx.restore();
+      } else if (dxEye > 30) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        const missDirX = Math.cos(probeAngleDeg * Math.PI / 180);
+        const missDirY = Math.sin(probeAngleDeg * Math.PI / 180);
+        ctx.beginPath();
+        ctx.moveTo(probe.x, probe.y);
+        ctx.lineTo(probe.x - 280 * missDirX, probe.y + 280 * missDirY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 繪製地面人物
+      drawPersonWithUmbrella(personX, groundY);
+
+      hudMessage.textContent = isRainbowMatch
+        ? `✨ 成功射入！探測雨滴位於彩虹光帶，剛好將【${activeColor.name}】折射進你的眼睛！試著上下拖曳雨滴探測七彩顏色！`
+        : `💡 請在畫布上：①「按住金黃雨滴拖曳」探測七彩顏色（紅橙黃綠藍靛紫）；②「按住人物拖曳」觀察彩虹平移！`;
+    }
+
+    function drawPersonWithUmbrella(x, groundY) {
+      ctx.save();
+      // 雨傘
+      ctx.fillStyle = '#0284c7';
+      ctx.shadowColor = 'rgba(2, 132, 199, 0.6)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(x, groundY - 60, 26, Math.PI, 0);
+      ctx.fill();
+
+      // 傘柄
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x, groundY - 60);
+      ctx.lineTo(x, groundY - 32);
+      ctx.stroke();
+
+      // 人頭
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.arc(x, groundY - 45, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 身體與雙腿
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, groundY - 37);
+      ctx.lineTo(x, groundY - 18);
+      ctx.lineTo(x - 7, groundY);
+      ctx.moveTo(x, groundY - 18);
+      ctx.lineTo(x + 7, groundY);
+      ctx.stroke();
+
+      // 標註
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🚶 你 (按住可拖曳)', x, groundY + 16);
+      ctx.restore();
+    }
+
+    // ==========================================
+    // ✈️ 視角三：飛機第一視角 (Mode 1: 駕駛艙前擋 / Mode 2: 客艙窗戶)
+    // ==========================================
+    function drawPlaneView(w, h) {
+      const zoom = state.planeZoom;
+      const isCockpit = state.planePerspective === 'cockpit';
+
+      // 1. 遠方大氣背景與雲海
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, '#020617');
+      skyGrad.addColorStop(0.45, '#0b1933');
+      skyGrad.addColorStop(0.70, '#172554');
+      skyGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 雲海地平線 (高空俯瞰)
+      ctx.save();
+      const cloudGrad = ctx.createLinearGradient(0, h * 0.60, 0, h);
+      cloudGrad.addColorStop(0, 'rgba(148, 163, 184, 0.15)');
+      cloudGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.45)');
+      cloudGrad.addColorStop(1, 'rgba(241, 245, 249, 0.75)');
+      ctx.fillStyle = cloudGrad;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.95, w * 0.8, h * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. 彩虹中心 (對日點)
+      const center = isCockpit 
+        ? { x: w * 0.50, y: h * 0.46 } 
+        : { x: w * 0.58, y: h * 0.46 };
+
+      const basePriR = 175 * zoom;
+      const bandSpread = 5.2 * state.dispersionScale;
+
+      // 雲層反射至機艙的 3D 立體錐形光束線條
+      ctx.save();
+      const numRays = 16;
+      const observerPos = isCockpit ? { x: w * 0.50, y: h * 0.85 } : { x: w * 0.28, y: h * 0.72 };
+      for (let k = 0; k < numRays; k++) {
+        const theta = (k / numRays) * Math.PI * 2;
+        const dropX = center.x + Math.cos(theta) * basePriR;
+        const dropY = center.y + Math.sin(theta) * basePriR;
+
+        const rayGrad = ctx.createLinearGradient(dropX, dropY, observerPos.x, observerPos.y);
+        rayGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        rayGrad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+        ctx.strokeStyle = rayGrad;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dropX, dropY);
+        ctx.lineTo(observerPos.x, observerPos.y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.6)';
+        ctx.beginPath();
+        ctx.arc(dropX, dropY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. 內圈：360° 全圓主虹 (42° 外紅內紫)
+      // idx 0 (紅光) -> 最外圈 (半徑最大)
+      // idx 6 (紫光) -> 最內圈 (半徑最小)
+      SPECTRUM.forEach((spec, idx) => {
+        const r = basePriR + (3 - idx) * bandSpread;
+        ctx.save();
+        ctx.strokeStyle = spec.color;
+        ctx.lineWidth = Math.max(3.0, bandSpread * 1.1);
+        ctx.shadowColor = spec.glow;
+        ctx.shadowBlur = 12;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4. 亞歷山大暗帶 (Alexander's Dark Band) - 絕對不重疊
+      // 保證與主虹外圈至少有 30px 間距
+      const priMaxR = basePriR + 3 * bandSpread;
+      const secMinR = Math.max(priMaxR + 28, basePriR * 1.35 - 3 * bandSpread);
+      const darkBandMidR = (priMaxR + secMinR) / 2;
+      const darkBandWidth = Math.max(16, secMinR - priMaxR);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, darkBandMidR, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.lineWidth = darkBandWidth;
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. 外圈：360° 全圓副虹 / 霓 (51° 外紫內紅，亮度淡)
+      // 霓：反轉！紫在最外圈 (idx 6 半徑最大), 紅在最內圈 (idx 0 半徑最小)
+      const baseSecR = secMinR + 3 * bandSpread;
+      SPECTRUM.forEach((spec, idx) => {
+        const r = baseSecR + (idx - 3) * bandSpread;
+        ctx.save();
+        ctx.strokeStyle = spec.color;
+        ctx.lineWidth = Math.max(2.4, bandSpread * 1.0);
+        ctx.shadowColor = spec.glow;
+        ctx.shadowBlur = 8;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 6. 第一人稱前景繪製
+      if (isCockpit) {
+        drawCockpitHUDAndFrame(w, h, center);
+      } else {
+        drawPassengerWindowAndWing(w, h, center);
+      }
+
+      // 標註
+      if (state.showAnnotations) {
+        ctx.save();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 12px sans-serif';
+        if (isCockpit) {
+          ctx.fillText('👨‍✈️ 駕駛艙第一視角 (正向對日點)', 24, 30);
+        } else {
+          ctx.fillText('💺 客艙窗戶第一視角 (窗外機翼與雲海彩虹)', 24, 30);
+        }
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('🌈 360° 全圓主虹 (42° 外紅內紫)', center.x - 85, center.y - basePriR - 14);
+        ctx.fillStyle = '#c084fc';
+        ctx.fillText('☁️ 360° 外圈霓 (51° 外紫內紅)', center.x - 85, center.y - baseSecR - 14);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('🌑 亞歷山大暗帶', center.x - 50, center.y - darkBandMidR + 4);
+        ctx.restore();
+      }
+
+      hudMessage.textContent = isCockpit
+        ? `👨‍✈️ 駕駛艙第一視角：透過機頭風擋與 HUD 瞄準儀，前方無地平線阻擋，震撼呈現 360° 完整圓形彩虹與霓！`
+        : `💺 客艙機窗第一視角：倚靠客艙舷窗，俯瞰大機翼、發動機與雲層上的 360° 全圓彩虹！`;
+    }
+
+    // 繪製駕駛艙擋風玻璃與 HUD
+    function drawCockpitHUDAndFrame(w, h, center) {
+      ctx.save();
+
+      // 駕駛艙儀表台頂部 (下方暗色操控台)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h * 0.82);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.78, w, h * 0.82);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // 擋風玻璃框架 (左立柱、右立柱、中央分隔柱、頂部遮陽框)
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
+      // 頂部框
+      ctx.fillRect(0, 0, w, 22);
+
+      // 左立柱
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(w * 0.14, 0);
+      ctx.lineTo(0, h * 0.82);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 右立柱
+      ctx.beginPath();
+      ctx.moveTo(w, 0); ctx.lineTo(w * 0.86, 0);
+      ctx.lineTo(w, h * 0.82);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 中央擋風玻璃立柱 (Cockpit Center Pillar)
+      ctx.beginPath();
+      ctx.moveTo(w * 0.485, 0); ctx.lineTo(w * 0.515, 0);
+      ctx.lineTo(w * 0.52, h * 0.80); ctx.lineTo(w * 0.48, h * 0.80);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 儀表板邊緣防眩光軟墊
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.82);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.78, w, h * 0.82);
+      ctx.stroke();
+
+      // HUD 抬頭顯示儀表 (綠色光學光柵)
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.75)';
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.75)';
+      ctx.lineWidth = 1.5;
+
+      // HUD 十字準心 (瞄準彩虹對日點)
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(center.x - 32, center.y); ctx.lineTo(center.x - 10, center.y);
+      ctx.moveTo(center.x + 10, center.y); ctx.lineTo(center.x + 32, center.y);
+      ctx.moveTo(center.x, center.y - 32); ctx.lineTo(center.x, center.y - 10);
+      ctx.moveTo(center.x, center.y + 10); ctx.lineTo(center.x, center.y + 32);
+      ctx.stroke();
+
+      // 俯仰人工地平儀梯線
+      for (let pitch = -2; pitch <= 2; pitch++) {
+        if (pitch === 0) continue;
+        const py = center.y + pitch * 24;
+        ctx.beginPath();
+        ctx.moveTo(center.x - 45, py); ctx.lineTo(center.x - 20, py);
+        ctx.moveTo(center.x + 20, py); ctx.lineTo(center.x + 45, py);
+        ctx.stroke();
+      }
+
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText('ALT: 32,000 FT', center.x - 140, center.y - 40);
+      ctx.fillText('HDG: 270° (對日點)', center.x + 70, center.y - 40);
+      ctx.fillText('RAINBOW APEX: 42°', center.x - 140, center.y + 50);
+      ctx.fillText('GLORY / CIRCLE CONFIRMED', center.x + 70, center.y + 50);
+
+      ctx.restore();
+    }
+
+    // 繪製客艙窗戶與機翼
+    function drawPassengerWindowAndWing(w, h, center) {
+      ctx.save();
+
+      // 1. 窗外的飛機機翼與發動機
+      ctx.save();
+      // 右下掠機翼 (Wing)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.10, h * 0.90);
+      ctx.lineTo(w * 0.65, h * 0.68);
+      ctx.lineTo(w * 0.68, h * 0.70);
+      ctx.lineTo(w * 0.22, h * 0.95);
+      ctx.closePath();
+      ctx.fill();
+
+      // 機翼上表面條紋
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 翼尖小翼 (Winglet)
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.65, h * 0.68);
+      ctx.lineTo(w * 0.68, h * 0.56);
+      ctx.lineTo(w * 0.70, h * 0.58);
+      ctx.lineTo(w * 0.68, h * 0.70);
+      ctx.closePath();
+      ctx.fill();
+
+      // 噴射發動機短艙 (Turbofan Engine)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.36, h * 0.82, 36, 18, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.stroke();
+
+      // 發動機進氣口圓環
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.33, h * 0.81, 10, 16, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. 客艙牆面與遮光機窗 (利用 EvenOdd 鏤空繪製客艙內壁，完美透出窗外的彩虹與機翼)
+      const winW = Math.min(w * 0.72, h * 0.82);
+      const winH = winW * 1.35;
+      const winX = w * 0.48;
+      const winY = h * 0.50;
+
+      // 使用 EvenOdd 規則：整面客艙牆面減去橢圓窗戶孔洞
+      const cabinGrad = ctx.createRadialGradient(winX, winY, winW * 0.4, winX, winY, w * 0.7);
+      cabinGrad.addColorStop(0, 'rgba(30, 41, 59, 0.75)');
+      cabinGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.92)');
+      cabinGrad.addColorStop(1, '#090d16');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h); // 外框 (整面牆)
+      ctx.ellipse(winX, winY, winW * 0.45, winH * 0.42, 0, 0, Math.PI * 2); // 內圈橢圓窗戶
+      ctx.fillStyle = cabinGrad;
+      ctx.fill('evenodd'); // 窗戶內部自動鏤空，保留底層的彩虹與機翼！
+      ctx.restore();
+
+      // 橢圓窗框立體邊 (客機厚厚舷窗壓克力與遮陽槽)
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.ellipse(winX, winY, winW * 0.46, winH * 0.43, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(winX, winY, winW * 0.45, winH * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 遮光板軌道提示 (頂部微縮把手)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(winX - 30, winY - winH * 0.42 - 6, 60, 6);
+
+      // 窗玻璃防眩光反光
+      ctx.save();
+      const glassGrad = ctx.createLinearGradient(winX - winW * 0.4, winY - winH * 0.4, winX + winW * 0.4, winY + winH * 0.4);
+      glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
+      glassGrad.addColorStop(0.3, 'rgba(255, 255, 255, 0.02)');
+      glassGrad.addColorStop(1, 'rgba(56, 189, 248, 0.05)');
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.ellipse(winX, winY, winW * 0.45, winH * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function animate(currentTime) {
+      state.time = currentTime;
+      redraw();
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // ==========================================
+    // 介面交互控制項
+    // ==========================================
+    function setRainbowType(type) {
+      state.rainbowType = type;
+      document.querySelectorAll('#btn-primary, #btn-secondary').forEach(b => b.classList.remove('active'));
+      if (type === 'primary') {
+        document.getElementById('btn-primary').classList.add('active');
+        state.inletNormH = 0.86;
+        document.getElementById('slider-inlet').value = 0.86;
+        document.getElementById('val-inlet').textContent = '0.86 R';
+      } else {
+        document.getElementById('btn-secondary').classList.add('active');
+        state.inletNormH = 0.95;
+        document.getElementById('slider-inlet').value = 0.95;
+        document.getElementById('val-inlet').textContent = '0.95 R';
+      }
+      redraw();
+    }
+
+    function resetDescartesRay() {
+      setRainbowType(state.rainbowType);
+    }
+
+    function updateInlet(val) {
+      state.inletNormH = parseFloat(val);
+      document.getElementById('val-inlet').textContent = `${val} R`;
+      redraw();
+    }
+
+    function updateDropletRadius(val) {
+      state.dropletRadius = parseInt(val, 10);
+      document.getElementById('val-radius').textContent = `${val} px`;
+      redraw();
+    }
+
+    function updateDispersion(val) {
+      state.dispersionScale = parseFloat(val);
+      document.getElementById('val-dispersion').textContent = `${val}x`;
+      redraw();
+    }
+
+    function updatePersonPos(val) {
+      state.personX = parseFloat(val);
+      const label = document.getElementById('val-person-pos');
+      if (label) label.textContent = `${Math.round(val)} px`;
+      redraw();
+    }
+
+    function stepPerson(delta) {
+      const slider = document.getElementById('slider-person');
+      let val = parseFloat(slider.value) + delta;
+      val = Math.max(80, Math.min(650, val));
+      slider.value = val;
+      updatePersonPos(val);
+    }
+
+    function updatePlaneDist(val) {
+      state.planeZoom = parseFloat(val);
+      const label = document.getElementById('val-plane-dist');
+      if (label) label.textContent = `${parseFloat(val).toFixed(2)}x`;
+      redraw();
+    }
+
+    function stepPlane(delta) {
+      const slider = document.getElementById('slider-plane');
+      let val = parseFloat(slider.value) + delta;
+      val = Math.max(0.7, Math.min(1.4, val));
+      slider.value = val;
+      updatePlaneDist(val);
+    }
+
+    function toggleRain(checked) {
+      state.showRain = checked;
+      redraw();
+    }
+
+    // ==========================================
+    // 畫布滑鼠與觸控直接拖曳
+    // 支援: 1. 太陽光手動上下拖拉 (微觀)
+    //       2. 人物水平拖曳 (地面)
+    //       3. 探測雨滴任意拖曳 (地面)
+    // ==========================================
+    function handlePointerDown(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const mouseX = clientX - rect.left;
+      const mouseY = clientY - rect.top;
+
+      if (state.currentView === 'micro') {
+        const cx = rect.width * 0.48;
+        const cy = rect.height * 0.50;
+        const R = state.dropletRadius;
+        const isPrimary = state.rainbowType === 'primary';
+        const currentY = isPrimary ? (cy - state.inletNormH * R) : (cy + state.inletNormH * R);
+
+        // 點擊在太陽光線附近 (左側至水滴邊緣)
+        if (mouseX <= cx && Math.abs(mouseY - currentY) < 35) {
+          dragTarget = 'sunRay';
+          return;
+        }
+      } else if (state.currentView === 'ground') {
+        const groundY = rect.height * 0.78;
+
+        // 1. 檢測探測雨滴
+        const distDrop = Math.hypot(mouseX - state.probeDroplet.x, mouseY - state.probeDroplet.y);
+        if (distDrop < 35) {
+          dragTarget = 'probeDroplet';
+          return;
+        }
+
+        // 2. 檢測人物
+        const distPerson = Math.hypot(mouseX - state.personX, mouseY - (groundY - 35));
+        if (distPerson < 45 || Math.abs(mouseX - state.personX) < 35) {
+          dragTarget = 'person';
+          return;
+        }
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!dragTarget) return;
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const mouseX = clientX - rect.left;
+      const mouseY = clientY - rect.top;
+
+      if (dragTarget === 'sunRay') {
+        const cy = rect.height * 0.50;
+        const R = state.dropletRadius;
+        const isPrimary = state.rainbowType === 'primary';
+        let normH = isPrimary ? (cy - mouseY) / R : (mouseY - cy) / R;
+        normH = Math.max(0.30, Math.min(0.95, normH));
+        state.inletNormH = parseFloat(normH.toFixed(2));
+        document.getElementById('slider-inlet').value = state.inletNormH;
+        document.getElementById('val-inlet').textContent = `${state.inletNormH} R`;
+        redraw();
+
+      } else if (dragTarget === 'person') {
+        const clampedX = Math.max(80, Math.min(rect.width * 0.75, mouseX));
+        state.personX = clampedX;
+        document.getElementById('slider-person').value = clampedX;
+        redraw();
+
+      } else if (dragTarget === 'probeDroplet') {
+        const groundY = rect.height * 0.78;
+        state.probeDroplet.x = Math.max(state.personX + 40, Math.min(rect.width * 0.95, mouseX));
+        state.probeDroplet.y = Math.max(30, Math.min(groundY - 20, mouseY));
+        redraw();
+      }
+    }
+
+    function handlePointerUp() {
+      dragTarget = null;
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', (e) => { handlePointerDown(e); }, { passive: false });
+    window.addEventListener('touchmove', (e) => { 
+      if (dragTarget) e.preventDefault(); 
+      handlePointerMove(e); 
+    }, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+
+    resizeCanvas();
+
+    // ==========================================
+    // 📸 中央氣象署實景照片 Lightbox 互動
+    // ==========================================
+    function openLightbox() {
+      const lb = document.getElementById('cwa-lightbox');
+      if (lb) lb.classList.add('active');
+    }
+
+    function closeLightbox(e) {
+      if (e && e.target && e.target.closest('.lightbox-content') && !e.target.classList.contains('lightbox-close')) return;
+      const lb = document.getElementById('cwa-lightbox');
+      if (lb) lb.classList.remove('active');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const lb = document.getElementById('cwa-lightbox');
+        if (lb && lb.classList.contains('active')) lb.classList.remove('active');
+      }
+    });
+  </script>
+
+  <!-- 📸 中央氣象署大氣實拍照 Lightbox 放大模態視窗 -->
+  <div id="cwa-lightbox" class="lightbox-backdrop" onclick="closeLightbox(event)">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <div class="lightbox-header">
+        <div class="lightbox-title">
+          <span>📸 中央氣象署數位科普網：臺灣上空所拍攝的虹與霓</span>
+        </div>
+        <button class="lightbox-close" onclick="closeLightbox()" title="關閉視窗 (ESC)">✕</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img 
+          id="lightbox-img" 
+          src="cwa_rainbow_01.png" 
+          onerror="this.onerror=null; this.src='https://edu.cwa.gov.tw/PopularScience/images/02_SubjectMaterial/02_weather/02_weather_75/02_weather_75_01.jpg'" 
+          alt="臺灣上空所拍攝的虹與霓（高清大圖）"
+        />
+      </div>
+      <div class="lightbox-footer">
+        <div class="lightbox-desc">
+          💡 <strong>自然光學特徵對照</strong>：<br>
+          • <strong>虹（主虹）</strong>：內側色澤最鮮豔，光線在水滴內部經歷「兩次折射 ＋ 一次反射」，仰角約 40°~42°，色彩排列為<strong>外紅內紫</strong>。<br>
+          • <strong>霓（副虹）</strong>：外側仰角較高（約 50°~51°），光線在水滴內部經歷「兩次折射 ＋ 兩次反射」，因多一次反射光能衰減（強度約虹的 1/10），色彩反轉為<strong>外紫內紅</strong>。<br>
+          • <strong>亞歷山大暗帶（Alexander's Dark Band）</strong>：主虹與霓之間的區域因沒有偏折光線出射，天空亮度明顯比周遭黯淡。
+        </div>
+        <a href="https://edu.cwa.gov.tw/PopularScience/wt/wt_16.html" target="_blank" rel="noopener noreferrer" class="lightbox-btn">
+          📖 開啟中央氣象署科普原文《光象—虹、霓、暈、華》 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

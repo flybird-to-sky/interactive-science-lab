@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>眼睛晶狀體調焦與成像光學模擬器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b16;
+      --sidebar-bg: rgba(13, 20, 36, 0.95);
+      --card-bg: rgba(23, 34, 58, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --normal-color: #10b981;
+      --myopia-color: #f43f5e;
+      --hyperopia-color: #f59e0b;
+      --lens-color: #67e8f9;
+      --retina-color: #fb923c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    /* 主應用版面：左側控制欄 + 右側全景超大光學畫布 */
+    .app-layout {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
+
+    /* 左側控制面板 (Sidebar) */
+    .sidebar-panel {
+      width: 330px;
+      height: 100%;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      box-shadow: 4px 0 25px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+    }
+
+    /* 側欄頂部品牌標題 */
+    .sidebar-brand {
+      padding: 1rem 1.1rem 0.75rem 1.1rem;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(9, 14, 26, 0.98);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-title h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* 三眼色彩指引標籤 */
+    .eye-type-pills {
+      display: flex;
+      gap: 0.4rem;
+      padding: 0.5rem 1.1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pill-normal { color: #34d399; }
+    .pill-myopia { color: #fb7185; }
+    .pill-hyperopia { color: #fde047; }
+
+    /* 控制卡片可捲動容器 */
+    .controls-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-scroll-area::-webkit-scrollbar {
+      width: 5px;
+    }
+    .controls-scroll-area::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+
+    /* 控制組卡片 */
+    .ctrl-box {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .ctrl-box.box-tree { border-left: 3.5px solid #22c55e; }
+    .ctrl-box.box-myopia { border-left: 3.5px solid var(--myopia-color); }
+    .ctrl-box.box-hyperopia { border-left: 3.5px solid var(--hyperopia-color); }
+
+    .ctrl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .ctrl-header .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .slider-tag {
+      font-size: 0.68rem;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .range-tree::-webkit-slider-thumb { border: 2.5px solid #22c55e; }
+    .range-myopia::-webkit-slider-thumb { border: 2.5px solid var(--myopia-color); }
+    .range-hyperopia::-webkit-slider-thumb { border: 2.5px solid var(--hyperopia-color); }
+
+    /* 卡片內快捷按鈕行 */
+    .quick-btns-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.15rem;
+    }
+
+    .btn {
+      padding: 0.38rem 0.65rem;
+      border-radius: 0.4rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #ffffff;
+      border-color: #64748b;
+    }
+    .btn-sm {
+      flex: 1;
+      padding: 0.28rem 0.45rem;
+      font-size: 0.7rem;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-glasses.active {
+      background: rgba(168, 85, 247, 0.25);
+      border-color: #a855f7;
+      color: #d8b4fe;
+    }
+
+    /* 輔助功能卡片 */
+    .action-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .btn-group-col {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn-group-col .btn {
+      flex: 1;
+      padding: 0.5rem 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    /* 側欄即時感知 HUD 卡片 */
+    .hud-section {
+      margin-top: 0.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .hud-header-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-bottom: 0.1rem;
+    }
+
+    .hud-card {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 0.45rem;
+      padding: 0.35rem 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .hud-view {
+      width: 36px;
+      height: 36px;
+      border-radius: 0.35rem;
+      background: #020617;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .hud-view .tree-icon {
+      font-size: 1.3rem;
+      transform-origin: center;
+    }
+
+    .hud-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      font-size: 0.7rem;
+      flex: 1;
+    }
+
+    .hud-title {
+      font-weight: 700;
+    }
+
+    .hud-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      width: fit-content;
+    }
+
+    .badge-sharp { background: rgba(16, 185, 129, 0.25); color: #34d399; }
+    .badge-blur-front { background: rgba(244, 63, 94, 0.25); color: #fb7185; }
+    .badge-blur-back { background: rgba(245, 158, 11, 0.25); color: #fde047; }
+
+    /* 側欄底部說明 */
+    .sidebar-footer {
+      padding: 0.65rem 1.1rem;
+      border-top: 1px solid var(--card-border);
+      background: rgba(9, 14, 26, 0.98);
+      font-size: 0.7rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* 右側全景畫布容器 */
+    .canvas-container {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at 65% 50%, #080f24 0%, #03060f 100%);
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 畫布提示小浮條 (居中偏上，徹底避開左側樹木活動與眼球標籤) */
+    .drag-hint {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 0.25rem 0.8rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* 畫布右下角圖例浮標 (位於底部講台安全避讓區，不遮擋眼球與光路) */
+    .canvas-legend {
+      position: absolute;
+      bottom: 10px;
+      right: 18px;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 0.32rem 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      gap: 0.9rem;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    @media (max-width: 880px) {
+      .app-layout {
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .sidebar-panel {
+        width: 100%;
+        height: auto;
+        max-height: 45vh;
+        border-right: none;
+        border-bottom: 2px solid var(--card-border);
+      }
+      .canvas-container {
+        height: 55vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- 左側獨立控制面板 (完整釋放垂直空間給三隻大眼睛！) -->
+    <aside class="sidebar-panel">
+      <!-- 品牌標題 -->
+      <div class="sidebar-brand">
+        <div class="brand-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <h2>眼睛調焦與光學模擬器</h2>
+        </div>
+        <p class="brand-sub">晶狀體調焦 ｜ 視網膜成像 ｜ 屈光度對比</p>
+      </div>
+
+      <!-- 三隻眼睛位置指引 -->
+      <div class="eye-type-pills">
+        <span class="pill-normal">● 上：正常眼</span>
+        <span class="pill-myopia">● 中：近視眼</span>
+        <span class="pill-hyperopia">● 下：遠視眼</span>
+      </div>
+
+      <!-- 控制項可捲動區域 -->
+      <div class="controls-scroll-area">
+        <!-- 1. 樹的遠近控制 -->
+        <div class="ctrl-box box-tree">
+          <div class="ctrl-header">
+            <span style="color: #4ade80;">🌲 樹的遠近 (物距)</span>
+            <span class="val" id="tree-val" style="color: #4ade80;">遠處 (8.0m)</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-tag">近處</span>
+            <input type="range" id="tree-slider" class="range-tree" min="15" max="100" value="85" step="1">
+            <span class="slider-tag">遠處</span>
+          </div>
+          <div class="quick-btns-row">
+            <button class="btn btn-sm" id="quick-far">🏞️ 遠眺 (8.0m)</button>
+            <button class="btn btn-sm" id="quick-near">📖 近看 (25cm)</button>
+          </div>
+        </div>
+
+        <!-- 2. 近視度數控制 -->
+        <div class="ctrl-box box-myopia">
+          <div class="ctrl-header">
+            <span style="color: #fb7185;">🔴 近視度數 (中間眼睛)</span>
+            <span class="val" id="myopia-val" style="color: #fb7185;">-400 度</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-tag">0度</span>
+            <input type="range" id="myopia-slider" class="range-myopia" min="0" max="1000" value="400" step="50">
+            <span class="slider-tag">-1000度</span>
+          </div>
+          <div class="quick-btns-row">
+            <button class="btn btn-sm" id="quick-myo-0">0度 (正視眼)</button>
+            <button class="btn btn-sm" id="quick-high">高度近視 (-1000)</button>
+          </div>
+        </div>
+
+        <!-- 3. 遠視度數控制 -->
+        <div class="ctrl-box box-hyperopia">
+          <div class="ctrl-header">
+            <span style="color: #fde047;">🟡 遠視度數 (下面眼睛)</span>
+            <span class="val" id="hyperopia-val" style="color: #fde047;">+300 度</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-tag">0度</span>
+            <input type="range" id="hyperopia-slider" class="range-hyperopia" min="0" max="800" value="300" step="50">
+            <span class="slider-tag">+800度</span>
+          </div>
+          <div class="quick-btns-row">
+            <button class="btn btn-sm" id="quick-hyp-0">0度 (正視眼)</button>
+            <button class="btn btn-sm" id="quick-hyp-high">高度遠視 (+800)</button>
+          </div>
+        </div>
+
+        <!-- 4. 輔助功能與眼鏡開關 -->
+        <div class="action-card">
+          <div class="btn-group-col">
+            <button class="btn btn-glasses" id="btn-glasses">👓 配戴矯正眼鏡</button>
+            <button class="btn active" id="btn-labels">📐 解剖標籤: 開</button>
+          </div>
+        </div>
+
+        <!-- 5. 側欄即時感知視野預覽 HUD -->
+        <div class="hud-section">
+          <div class="hud-header-title">👁️ 大腦感知視野 (即時成像)</div>
+          <div class="hud-card">
+            <div class="hud-view"><span class="tree-icon" id="hud-normal-tree">🌲</span></div>
+            <div class="hud-text">
+              <div class="hud-title" style="color: #34d399;">正常眼視野</div>
+              <span class="hud-badge badge-sharp" id="hud-normal-badge">清晰銳利</span>
+            </div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-view"><span class="tree-icon" id="hud-myopia-tree">🌲</span></div>
+            <div class="hud-text">
+              <div class="hud-title" style="color: #fb7185;">近視眼視野</div>
+              <span class="hud-badge badge-blur-front" id="hud-myopia-badge">遠處模糊</span>
+            </div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-view"><span class="tree-icon" id="hud-hyperopia-tree">🌲</span></div>
+            <div class="hud-text">
+              <div class="hud-title" style="color: #fde047;">遠視眼視野</div>
+              <span class="hud-badge badge-sharp" id="hud-hyperopia-badge">遠處清晰</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 側欄底部說明 -->
+      <div class="sidebar-footer">
+        💡 0度時焦點精確落在視網膜上。度數越深，焦點偏離視網膜越遠；配戴眼鏡可修正光線回到視網膜。
+      </div>
+    </aside>
+
+    <!-- 右側全景超大光學畫布 -->
+    <main class="canvas-container" id="canvas-wrap">
+      <div class="drag-hint">
+        <span>💡</span> 提示：您也可以在畫布左側直接點擊拖曳綠樹來改變物距！
+      </div>
+
+      <canvas id="mainCanvas"></canvas>
+
+      <div class="canvas-legend">
+        <div class="legend-item"><span class="legend-dot" style="background: #22c55e;"></span> 樹 (觀察物體)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: #67e8f9;"></span> 水晶體 (調焦透鏡)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: #fb923c;"></span> 視網膜 (黃斑受光面)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: #ef4444;"></span> 聚焦點 (F)</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // --- 模擬狀態 ---
+    const state = {
+      treePercent: 85,    // 15 (近) ~ 100 (遠)
+      myopiaDegree: 400,  // 0 ~ 1000
+      hyperopiaDegree: 300,// 0 ~ 800
+      wearGlasses: false, // 是否戴眼鏡
+      showLabels: true,   // 是否顯示結構標籤
+      isDragging: false,  // 拖曳狀態
+    };
+
+    // --- DOM 元件 ---
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('canvas-wrap');
+
+    const treeSlider = document.getElementById('tree-slider');
+    const treeVal = document.getElementById('tree-val');
+
+    const myopiaSlider = document.getElementById('myopia-slider');
+    const myopiaVal = document.getElementById('myopia-val');
+
+    const hyperopiaSlider = document.getElementById('hyperopia-slider');
+    const hyperopiaVal = document.getElementById('hyperopia-val');
+
+    const btnGlasses = document.getElementById('btn-glasses');
+    const btnLabels = document.getElementById('btn-labels');
+
+    const hudNormalTree = document.getElementById('hud-normal-tree');
+    const hudNormalBadge = document.getElementById('hud-normal-badge');
+    const hudMyopiaTree = document.getElementById('hud-myopia-tree');
+    const hudMyopiaBadge = document.getElementById('hud-myopia-badge');
+    const hudHyperopiaTree = document.getElementById('hud-hyperopia-tree');
+    const hudHyperopiaBadge = document.getElementById('hud-hyperopia-badge');
+
+    let width = 1000;
+    let height = 600;
+    let dpr = window.devicePixelRatio || 1;
+
+    // --- 響應式 Canvas 初始化 ---
+    function resize() {
+      const rect = wrap.getBoundingClientRect();
+      width = rect.width || 1000;
+      height = rect.height || 600;
+      dpr = window.devicePixelRatio || 1;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+      draw();
+    }
+
+    window.addEventListener('resize', resize);
+
+    // --- 介面監聽 ---
+    treeSlider.addEventListener('input', (e) => {
+      state.treePercent = parseFloat(e.target.value);
+      updateUI();
+      draw();
+    });
+
+    myopiaSlider.addEventListener('input', (e) => {
+      state.myopiaDegree = parseInt(e.target.value, 10);
+      updateUI();
+      draw();
+    });
+
+    hyperopiaSlider.addEventListener('input', (e) => {
+      state.hyperopiaDegree = parseInt(e.target.value, 10);
+      updateUI();
+      draw();
+    });
+
+    btnGlasses.addEventListener('click', () => {
+      state.wearGlasses = !state.wearGlasses;
+      btnGlasses.classList.toggle('active', state.wearGlasses);
+      btnGlasses.textContent = state.wearGlasses ? '👓 已配戴眼鏡矯正' : '👓 配戴矯正眼鏡';
+      draw();
+    });
+
+    btnLabels.addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      btnLabels.classList.toggle('active', state.showLabels);
+      btnLabels.textContent = state.showLabels ? '📐 解剖標籤: 開' : '📐 解剖標籤: 關';
+      draw();
+    });
+
+    // 快捷按鈕
+    document.getElementById('quick-far').addEventListener('click', () => {
+      state.treePercent = 85;
+      treeSlider.value = 85;
+      updateUI();
+      draw();
+    });
+    document.getElementById('quick-near').addEventListener('click', () => {
+      state.treePercent = 18;
+      treeSlider.value = 18;
+      updateUI();
+      draw();
+    });
+    document.getElementById('quick-myo-0').addEventListener('click', () => {
+      state.myopiaDegree = 0;
+      myopiaSlider.value = 0;
+      updateUI();
+      draw();
+    });
+    document.getElementById('quick-high').addEventListener('click', () => {
+      state.myopiaDegree = 1000;
+      myopiaSlider.value = 1000;
+      updateUI();
+      draw();
+    });
+    document.getElementById('quick-hyp-0').addEventListener('click', () => {
+      state.hyperopiaDegree = 0;
+      hyperopiaSlider.value = 0;
+      updateUI();
+      draw();
+    });
+    document.getElementById('quick-hyp-high').addEventListener('click', () => {
+      state.hyperopiaDegree = 800;
+      hyperopiaSlider.value = 800;
+      updateUI();
+      draw();
+    });
+
+    // 樹木活動邊界計算
+    function getTreeBounds() {
+      const minTreeX = Math.max(30, width * 0.04);
+      const maxTreeX = Math.min(width * 0.25, 210);
+      return { minTreeX, maxTreeX };
+    }
+
+    // 樹木距離數值與文字計算
+    function getTreeDistanceInfo() {
+      const p = state.treePercent;
+      let text = '';
+      let shortVal = '';
+      if (p > 75) {
+        const m = (5 + (p - 75) * 0.3).toFixed(1);
+        text = `遠處 (${m}m)`;
+        shortVal = `${m}m`;
+      } else if (p > 40) {
+        const m = (1.5 + (p - 40) * 0.1).toFixed(1);
+        text = `中距 (${m}m)`;
+        shortVal = `${m}m`;
+      } else {
+        const cm = Math.round(20 + (p - 15) * 1.5);
+        text = `近處 (${cm}cm)`;
+        shortVal = `${cm}cm`;
+      }
+      return { text, shortVal };
+    }
+
+    // Canvas 拖曳樹互動
+    function updateTreeFromX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const { minTreeX, maxTreeX } = getTreeBounds();
+      const clampedX = Math.max(minTreeX, Math.min(maxTreeX, x));
+      // 百分比映射: minTreeX -> 100(遠), maxTreeX -> 15(近)
+      const range = Math.max(1, maxTreeX - minTreeX);
+      const pct = 15 + ((maxTreeX - clampedX) / range) * 85;
+      state.treePercent = Math.round(pct);
+      treeSlider.value = state.treePercent;
+      updateUI();
+      draw();
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x <= width * 0.38) {
+        state.isDragging = true;
+        canvas.style.cursor = 'ew-resize';
+        updateTreeFromX(e.clientX);
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (state.isDragging) {
+        updateTreeFromX(e.clientX);
+      } else if (e.target === canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x <= width * 0.38) {
+          canvas.style.cursor = 'ew-resize';
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (state.isDragging) {
+        state.isDragging = false;
+        canvas.style.cursor = 'default';
+        draw();
+      }
+    });
+
+    // 觸控支援
+    canvas.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.touches[0].clientX - rect.left;
+      if (x <= width * 0.38) {
+        state.isDragging = true;
+        updateTreeFromX(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (state.isDragging && e.touches && e.touches.length > 0) {
+        updateTreeFromX(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      if (state.isDragging) {
+        state.isDragging = false;
+        draw();
+      }
+    });
+
+    window.addEventListener('touchcancel', () => {
+      if (state.isDragging) {
+        state.isDragging = false;
+        draw();
+      }
+    });
+
+    function updateUI() {
+      // 樹距離文字
+      const distInfo = getTreeDistanceInfo();
+      treeVal.textContent = distInfo.text;
+
+      // 近視度數文字
+      if (state.myopiaDegree === 0) {
+        myopiaVal.textContent = `0 度 (0.00D)`;
+      } else {
+        myopiaVal.textContent = `-${state.myopiaDegree} 度 (-${(state.myopiaDegree/100).toFixed(2)}D)`;
+      }
+
+      // 遠視度數文字
+      if (state.hyperopiaDegree === 0) {
+        hyperopiaVal.textContent = `0 度 (0.00D)`;
+      } else {
+        hyperopiaVal.textContent = `+${state.hyperopiaDegree} 度 (+${(state.hyperopiaDegree/100).toFixed(2)}D)`;
+      }
+    }
+
+    // --- 核心渲染函數 ---
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+
+      // 自適應樹木 X 座標區間：畫布寬度的 4% ~ 22%
+      const { minTreeX, maxTreeX } = getTreeBounds();
+      const distRatio = (state.treePercent - 15) / 85; // 0 (近) ~ 1 (遠)
+      const treeX = maxTreeX - distRatio * (maxTreeX - minTreeX);
+
+      // 水晶體中心 X：位於畫布寬度的 42% ~ 48%（留出空間給眼球和視網膜）
+      const lensX = Math.max(260, Math.min(width * 0.44, width - 360));
+
+      // 講台投影避讓區（底部預留約 90~110px 避開實體講台遮蔽，頂部留 30px 避開提示浮條）
+      const topPadding = 30;
+      const bottomSafeArea = Math.min(120, Math.max(80, height * 0.15));
+      const availableHeight = height - topPadding - bottomSafeArea;
+      const rowHeight = availableHeight / 3;
+
+      // 眼睛垂直半徑 ry：緊湊最適化，高度利用率約 34%
+      const ry = Math.min(95, Math.max(54, rowHeight * 0.34));
+      const corneaX = lensX - Math.round(ry * 0.38);
+
+      // 基準眼球半徑 baseRx
+      const maxAvailableRetinaWidth = width - lensX - 85;
+      const baseRx = Math.min(220, Math.max(130, maxAvailableRetinaWidth * 0.65));
+
+      // 三隻眼睛的垂直中心 Y (整體往上平移，徹底脫離講台遮蔽區)
+      const eyes = [
+        {
+          type: 'normal',
+          title: '1. 正常眼睛 (正視眼)',
+          color: '#10b981',
+          cy: topPadding + rowHeight * 0.5,
+        },
+        {
+          type: 'myopia',
+          title: '2. 近視眼睛',
+          color: '#f43f5e',
+          cy: topPadding + rowHeight * 1.5,
+        },
+        {
+          type: 'hyperopia',
+          title: '3. 遠視眼睛',
+          color: '#f59e0b',
+          cy: topPadding + rowHeight * 2.5,
+        }
+      ];
+
+      // 繪製格線分界
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.moveTo(15, topPadding + rowHeight);
+      ctx.lineTo(width - 15, topPadding + rowHeight);
+      ctx.moveTo(15, topPadding + rowHeight * 2);
+      ctx.lineTo(width - 15, topPadding + rowHeight * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 繪製每組眼睛
+      eyes.forEach((eye) => {
+        renderEyeRow(eye, treeX, distRatio, lensX, corneaX, baseRx, ry);
+      });
+    }
+
+    function renderEyeRow(eye, treeX, distRatio, lensX, corneaX, baseRx, ry) {
+      const cy = eye.cy;
+
+      // 樹的高低縮放
+      const treeScale = 1.0 - distRatio * 0.22;
+      const treeH = Math.min(76, ry * 0.95) * treeScale;
+      const treeW = 34 * treeScale;
+      const treeTopY = cy - treeH / 2;
+      const treeBottomY = cy + treeH / 2;
+
+      // 1. 繪製綠樹
+      drawTree(treeX, cy, treeW, treeH);
+
+      // 2. 計算眼軸長度 (Rx) 與 水晶體厚度
+      let rx = baseRx;
+      let lensExtraThick = 0;
+
+      if (eye.type === 'myopia') {
+        const myoFactor = state.myopiaDegree / 1000;
+        // 眼軸拉長 (0度時 myoFactor = 0，無任何拉長，等同正常眼)
+        rx = baseRx + myoFactor * (baseRx * 0.32);
+        lensExtraThick = myoFactor * 6;
+      } else if (eye.type === 'hyperopia') {
+        const hypFactor = state.hyperopiaDegree / 800;
+        // 眼軸過短 (0度時 hypFactor = 0，無任何縮短，等同正常眼)
+        rx = baseRx - hypFactor * (baseRx * 0.22);
+        lensExtraThick = -hypFactor * 3;
+      }
+
+      const retinaX = lensX + rx; // 視網膜在畫面上的精確 X 座標
+
+      // 水晶體自適應調焦 (看近變厚，看遠放鬆)
+      const accommodation = (1 - distRatio) * 10;
+      let lensThick = 9 + accommodation + lensExtraThick;
+      lensThick = Math.max(5, Math.min(26, lensThick));
+
+      // 3. 計算光線聚焦點 (Focal Point X)
+      // 關鍵修復：0 度時，近視與遠視皆等同正常眼，焦點完全精準落在視網膜上！
+      let focalX = retinaX;
+
+      if (eye.type === 'normal') {
+        // 正常眼：焦點永遠精準鎖定在視網膜
+        focalX = retinaX;
+      } else if (eye.type === 'myopia') {
+        if (state.myopiaDegree === 0 || state.wearGlasses) {
+          // 0度 或 配戴凹透鏡矯正：精確聚焦於視網膜！
+          focalX = retinaX;
+        } else {
+          const myoFactor = state.myopiaDegree / 1000;
+          // 看遠時落在視網膜「前面」，距離由度數嚴格決定
+          const maxFrontDelta = myoFactor * (baseRx * 0.36);
+          // 當物體靠得很近時，像距自然後移，近視眼近看能剛好對焦！
+          const nearShift = (1 - distRatio) * maxFrontDelta;
+          focalX = retinaX - (maxFrontDelta - nearShift);
+        }
+      } else if (eye.type === 'hyperopia') {
+        if (state.hyperopiaDegree === 0 || state.wearGlasses) {
+          // 0度 或 配戴凸透鏡矯正：精確聚焦於視網膜！
+          focalX = retinaX;
+        } else {
+          const hypFactor = state.hyperopiaDegree / 800;
+          // 看遠時若無調節落在視網膜「後面」，看近處時因調節疲勞偏移更大
+          const baseBackDelta = hypFactor * (baseRx * 0.18);
+          const nearStrain = (1 - distRatio) * hypFactor * (baseRx * 0.22);
+          focalX = retinaX + (baseBackDelta + nearStrain);
+        }
+      }
+
+      // 4. 繪製眼球內部與各構造
+      drawEyeball(lensX, cy, rx, ry, corneaX, lensThick, eye.type);
+
+      // 5. 繪製眼鏡鏡片 (若戴眼鏡)
+      if (state.wearGlasses && eye.type !== 'normal') {
+        drawLensGlass(corneaX - 18, cy, eye.type, ry);
+      }
+
+      // 6. 繪製折射光線 (Ray Tracing)
+      drawRays(treeX, treeTopY, treeBottomY, lensX, cy, focalX, retinaX, ry);
+
+      // 7. 繪製焦點點位與焦點指示
+      drawFocusPoint(focalX, retinaX, cy);
+
+      // 8. 繪製資訊標籤與診斷結果
+      drawLabels(eye, lensX, cy, rx, ry, corneaX, focalX, retinaX);
+
+      // 9. 更新 HUD 視野
+      updateHUD(eye.type, focalX, retinaX);
+    }
+
+    // --- 繪製物體綠樹 ---
+    function drawTree(x, cy, w, h) {
+      ctx.save();
+      const topY = cy - h / 2;
+      const trunkW = w * 0.22;
+      const trunkH = h * 0.3;
+      const trunkX = x + (w - trunkW) / 2;
+      const trunkY = cy + h / 2 - trunkH;
+
+      // 樹幹
+      ctx.fillStyle = '#854d0e';
+      ctx.beginPath();
+      ctx.roundRect(trunkX, trunkY, trunkW, trunkH, 2);
+      ctx.fill();
+
+      // 樹冠三層
+      const crownH = h * 0.75;
+      const colors = ['#22c55e', '#16a34a', '#15803d'];
+      for (let i = 0; i < 3; i++) {
+        const layerW = w * (0.65 + i * 0.2);
+        const layerH = crownH * 0.45;
+        const ly = topY + i * (crownH * 0.25);
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, ly);
+        ctx.lineTo(x + w / 2 + layerW / 2, ly + layerH);
+        ctx.lineTo(x + w / 2 - layerW / 2, ly + layerH);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 頂部動態物距膠囊標籤 (隨樹木移動即時更新距離數值)
+      const distInfo = getTreeDistanceInfo();
+      const labelText = `🌲 樹 (${distInfo.shortVal})`;
+      ctx.font = 'bold 11px "JetBrains Mono", "Noto Sans TC", sans-serif';
+      const textMetrics = ctx.measureText(labelText);
+      const badgeW = Math.max(textMetrics.width + 14, 62);
+      const badgeH = 20;
+      const badgeX = Math.max(6, x + w / 2 - badgeW / 2);
+      const badgeY = topY - badgeH - 5;
+
+      // 膠囊底框
+      ctx.beginPath();
+      ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 10);
+      if (state.isDragging) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.6)';
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // 標籤文字
+      ctx.fillStyle = state.isDragging ? '#38bdf8' : '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(labelText, x + w / 2, badgeY + badgeH / 2);
+
+      // 拖曳中底部提示
+      if (state.isDragging) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText('↔ 拖曳中', x + w / 2, cy + h / 2 + 13);
+      }
+      ctx.restore();
+    }
+
+    // --- 繪製放大眼球與視網膜 ---
+    function drawEyeball(cx, cy, rx, ry, corneaX, lensThick, type) {
+      ctx.save();
+
+      // 1. 鞏膜外壁 (Sclera) - 弧度加深、清晰流暢
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI * 0.46, Math.PI * 0.46, false);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+
+      // 玻璃體深色填充
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fill();
+
+      // 2. 視網膜受光面 (Retina - 橘黃厚實發光弧線，方便細緻觀察)
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx - 3, ry - 3, 0, -Math.PI * 0.38, Math.PI * 0.38, false);
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 5;
+      ctx.shadowColor = '#fb923c';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 視網膜黃斑部中心標記 (Fovea / Macula)
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(cx + rx - 3, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 角膜 (Cornea - 前凸藍色透明感弧線)
+      const corneaR = ry * 0.58;
+      ctx.beginPath();
+      ctx.arc(corneaX + 18, cy, corneaR, Math.PI * 0.65, Math.PI * 1.35, false);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // 4. 虹膜 (Iris)
+      const pupilH = ry * 0.42;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, cy - ry + 16);
+      ctx.lineTo(cx - 5, cy - pupilH / 2);
+      ctx.moveTo(cx - 5, cy + ry - 16);
+      ctx.lineTo(cx - 5, cy + pupilH / 2);
+      ctx.stroke();
+
+      // 5. 睫狀肌 (Ciliary body)
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.roundRect(cx - 7, cy - pupilH / 2 - 10, 14, 8, 2);
+      ctx.roundRect(cx - 7, cy + pupilH / 2 + 2, 14, 8, 2);
+      ctx.fill();
+
+      // 6. 水晶體 (Lens - 雙凸透明體，隨調焦動態變厚變薄)
+      const lensH = pupilH + 18;
+      ctx.fillStyle = 'rgba(103, 232, 249, 0.45)';
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - lensH / 2);
+      ctx.quadraticCurveTo(cx - lensThick, cy, cx, cy + lensH / 2);
+      ctx.quadraticCurveTo(cx + lensThick, cy, cx, cy - lensH / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // --- 繪製眼鏡 (等比例放大) ---
+    function drawLensGlass(gx, cy, type, ry) {
+      ctx.save();
+      const h = Math.round(ry * 0.65);
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+
+      if (type === 'myopia') {
+        // 凹透鏡 (中間薄兩側厚)
+        ctx.beginPath();
+        ctx.moveTo(gx - 4, cy - h / 2);
+        ctx.lineTo(gx + 4, cy - h / 2);
+        ctx.quadraticCurveTo(gx - 1, cy, gx + 4, cy + h / 2);
+        ctx.lineTo(gx - 4, cy + h / 2);
+        ctx.quadraticCurveTo(gx - 8, cy, gx - 4, cy - h / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (type === 'hyperopia') {
+        // 凸透鏡 (中間厚兩側薄)
+        ctx.beginPath();
+        ctx.moveTo(gx, cy - h / 2);
+        ctx.quadraticCurveTo(gx + 8, cy, gx, cy + h / 2);
+        ctx.quadraticCurveTo(gx - 8, cy, gx, cy - h / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // --- 繪製光線折射路徑 (Ray Tracing) ---
+    function drawRays(treeX, topY, botY, lensX, cy, focalX, retinaX, ry) {
+      ctx.save();
+      const pupilHalf = Math.round(ry * 0.17);
+
+      const sets = [
+        { src: { x: treeX + 10, y: topY + 4 }, color: 'rgba(250, 204, 21, 0.85)' },
+        { src: { x: treeX + 10, y: botY - 4 }, color: 'rgba(56, 189, 248, 0.85)' }
+      ];
+
+      sets.forEach(set => {
+        const src = set.src;
+        const entries = [
+          { x: lensX, y: cy - pupilHalf },
+          { x: lensX, y: cy },
+          { x: lensX, y: cy + pupilHalf }
+        ];
+
+        // 倒立像折射像高
+        const objD = lensX - treeX;
+        const imgD = focalX - lensX;
+        const mag = Math.min(1.0, Math.max(0.18, imgD / objD));
+        const imgFocusY = cy - (src.y - cy) * mag;
+
+        ctx.strokeStyle = set.color;
+        ctx.lineWidth = 1.6;
+
+        entries.forEach(entry => {
+          ctx.beginPath();
+          // 物點 -> 水晶體進光孔
+          ctx.moveTo(src.x, src.y);
+          ctx.lineTo(entry.x, entry.y);
+
+          // 水晶體折射 -> 穿向焦點並向後自然延伸
+          const extendX = Math.max(retinaX + 22, focalX + 22);
+          const slope = (imgFocusY - entry.y) / (focalX - entry.x);
+          const endY = entry.y + slope * (extendX - entry.x);
+
+          ctx.lineTo(extendX, endY);
+          ctx.stroke();
+        });
+      });
+
+      // 視網膜光斑散焦標記
+      const delta = Math.abs(focalX - retinaX);
+      if (delta > 3) {
+        // 模糊散焦圈 (Blur Circle)
+        const blurR = Math.min(ry * 0.35, delta * 0.35);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.42)';
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(retinaX, cy, 3, blurR, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // 銳利聚焦點 (釘在視網膜受光點上)
+        ctx.fillStyle = '#22c55e';
+        ctx.shadowColor = '#22c55e';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(retinaX, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.restore();
+    }
+
+    // --- 繪製焦點小紅星標記 ---
+    function drawFocusPoint(focalX, retinaX, cy) {
+      ctx.save();
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(focalX, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 11px "JetBrains Mono"';
+      ctx.textAlign = 'center';
+      ctx.fillText('焦點F', focalX, cy + 22);
+      ctx.restore();
+    }
+
+    // --- 繪製結構標籤與成像診斷結果 ---
+    function drawLabels(eye, cx, cy, rx, ry, corneaX, focalX, retinaX) {
+      ctx.save();
+
+      // 計算成像診斷結果
+      const delta = Math.round(focalX - retinaX);
+      let badgeText = '';
+      let badgeColor = '';
+      let badgeBg = '';
+
+      if (Math.abs(delta) <= 3) {
+        badgeText = '✨ 完美聚焦於視網膜 (清晰)';
+        badgeColor = '#34d399';
+        badgeBg = 'rgba(16, 185, 129, 0.22)';
+      } else if (delta < -3) {
+        badgeText = `⚠️ 聚焦於視網膜前 ${Math.abs(delta)}px (近視模糊)`;
+        badgeColor = '#fb7185';
+        badgeBg = 'rgba(244, 63, 94, 0.22)';
+      } else {
+        badgeText = `⚠️ 聚焦於視網膜後 ${Math.abs(delta)}px (遠視模糊)`;
+        badgeColor = '#fde047';
+        badgeBg = 'rgba(245, 158, 11, 0.22)';
+      }
+
+      const titleX = Math.max(corneaX - 16, cx - 48);
+      const headerY = cy - ry - 13;
+
+      // 1. 眼睛名稱 (清晰醒目)
+      ctx.font = 'bold 13.5px "Noto Sans TC"';
+      ctx.fillStyle = eye.color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(eye.title, titleX, headerY);
+      const titleW = ctx.measureText(eye.title).width;
+
+      // 2. 成像診斷徽章 (緊接在標題右側同一橫列，徹底杜絕縱向上下相撞與被講台遮蔽)
+      ctx.font = 'bold 11px "Noto Sans TC"';
+      const textW = ctx.measureText(badgeText).width;
+      const bx = Math.min(titleX + titleW + 12, width - textW - 22);
+      const badgeH = 20;
+      const by = headerY - badgeH / 2;
+
+      ctx.beginPath();
+      ctx.fillStyle = badgeBg;
+      ctx.roundRect(bx, by, textW + 16, badgeH, 6);
+      ctx.fill();
+      ctx.strokeStyle = badgeColor;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = badgeColor;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, bx + 8, headerY);
+
+      // 3. 解剖標籤（如果開關開啟）
+      if (state.showLabels) {
+        ctx.font = 'bold 11px "Noto Sans TC"';
+
+        // 角膜
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('角膜', corneaX - 16, cy - 24);
+
+        // 水晶體
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillText('水晶體', cx - 16, cy - ry + 8);
+
+        // 視網膜標籤 (向右偏移避免重疊)
+        ctx.fillStyle = '#fb923c';
+        ctx.fillText('視網膜', retinaX + 18, cy - 12);
+
+        // 眼軸長度數據
+        let axialMm = '24.0';
+        if (eye.type === 'myopia') {
+          axialMm = (24.0 + (state.myopiaDegree / 100) * 0.37).toFixed(1);
+        } else if (eye.type === 'hyperopia') {
+          axialMm = (24.0 - (state.hyperopiaDegree / 100) * 0.35).toFixed(1);
+        }
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10.5px "JetBrains Mono"';
+        ctx.fillText(`眼軸: ${axialMm}mm`, retinaX + 18, cy + 6);
+      }
+
+      ctx.restore();
+    }
+
+    // --- 更新側欄即時視野預覽 HUD ---
+    function updateHUD(type, focalX, retinaX) {
+      const delta = Math.abs(focalX - retinaX);
+      const blurPx = Math.min(8, delta * 0.28);
+
+      if (type === 'normal') {
+        hudNormalTree.style.filter = 'blur(0px)';
+        hudNormalBadge.className = 'hud-badge badge-sharp';
+        hudNormalBadge.textContent = '清晰銳利';
+      } else if (type === 'myopia') {
+        hudMyopiaTree.style.filter = `blur(${blurPx.toFixed(1)}px)`;
+        if (delta <= 3) {
+          hudMyopiaBadge.className = 'hud-badge badge-sharp';
+          hudMyopiaBadge.textContent = '近距離清晰！';
+        } else {
+          hudMyopiaBadge.className = 'hud-badge badge-blur-front';
+          hudMyopiaBadge.textContent = `模糊 (散焦)`;
+        }
+      } else if (type === 'hyperopia') {
+        hudHyperopiaTree.style.filter = `blur(${blurPx.toFixed(1)}px)`;
+        if (delta <= 3) {
+          hudHyperopiaBadge.className = 'hud-badge badge-sharp';
+          hudHyperopiaBadge.textContent = '清晰';
+        } else {
+          hudHyperopiaBadge.className = 'hud-badge badge-blur-back';
+          hudHyperopiaBadge.textContent = `模糊 (後聚焦)`;
+        }
+      }
+    }
+
+    // --- 啟動初始化 ---
+    resize();
+    updateUI();
+  </script>
+</body>
+</html>

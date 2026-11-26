@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新泰國中理化 — 三稜鏡白光色散與光譜示範</title>
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --panel-bg: #1e293b;
+      --panel-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--panel-border);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #e2e8f0;
+    }
+
+    header h1 span.badge {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .teacher-tag {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 53px);
+      position: relative;
+    }
+
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 35% 45%, #131d33 0%, #070b14 100%);
+      cursor: crosshair;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 側邊控制面板 */
+    aside {
+      width: 360px;
+      background: rgba(30, 41, 59, 0.95);
+      backdrop-filter: blur(8px);
+      border-left: 1px solid var(--panel-border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-group {
+      background: #0f172a;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: 1px solid var(--panel-border);
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-preset {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-color: #38bdf8;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .btn-preset:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .slider-item {
+      margin-top: 10px;
+    }
+
+    .slider-item:first-child {
+      margin-top: 0;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-label span.value {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #334155;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Switch toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .2s;
+      border-radius: 20px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-switch {
+      background-color: #0284c7;
+    }
+
+    input:checked + .slider-switch:before {
+      transform: translateX(16px);
+    }
+
+    /* 波長對比視覺圖卡 */
+    .wavelength-card {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .wavelength-card h3 {
+      font-size: 0.88rem;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wave-diagram-container {
+      background: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px 6px;
+      margin-bottom: 10px;
+    }
+
+    .wave-diagram-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 理化觀念小卡 */
+    .concept-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+      border: 1px solid #3b82f6;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .concept-card h3 {
+      font-size: 0.9rem;
+      color: #60a5fa;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .concept-card ul {
+      padding-left: 18px;
+    }
+
+    .concept-card li {
+      margin-bottom: 4px;
+    }
+
+    .concept-card .highlight-red {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .concept-card .highlight-violet {
+      color: #c084fc;
+      font-weight: 700;
+    }
+
+    .hud-tip {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--panel-border);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>
+      🌈 三稜鏡白光色散與光譜示範
+      <span class="badge">八年級理化光學篇</span>
+    </h1>
+    <div class="teacher-tag">新泰國中理化專用 ｜ 課堂互動演示</div>
+  </header>
+
+  <main>
+    <div id="canvas-container">
+      <canvas id="opticsCanvas"></canvas>
+      <div class="hud-tip" id="hud-message">💡 提示：在左側用滑鼠或手指直接拖曳手電筒，即可動態改變入射光束</div>
+    </div>
+
+    <aside>
+      <!-- 光源模式 -->
+      <div class="control-group">
+        <div class="section-title">💡 光源模式</div>
+        <div class="btn-grid">
+          <button class="btn active" id="btn-sunlight" onclick="setLightMode('white')">☀️ 太陽白光</button>
+          <button class="btn" id="btn-red" onclick="setLightMode('red')">🔴 單色紅光</button>
+          <button class="btn" id="btn-green" onclick="setLightMode('green')">🟢 單色綠光</button>
+          <button class="btn" id="btn-violet" onclick="setLightMode('violet')">🟣 單色紫光</button>
+        </div>
+      </div>
+
+      <!-- 稜鏡材質 -->
+      <div class="control-group">
+        <div class="section-title">💎 稜鏡材質</div>
+        <div class="btn-grid">
+          <button class="btn active" id="btn-crown" onclick="setMaterial('crown')">冕牌玻璃 (標準)</button>
+          <button class="btn" id="btn-flint" onclick="setMaterial('flint')">火石玻璃 (強色散)</button>
+          <button class="btn" id="btn-water" onclick="setMaterial('water')">水稜鏡 (弱偏折)</button>
+          <button class="btn btn-preset" onclick="resetToSweetSpot()">🎯 最佳色散示範視角 (重設)</button>
+        </div>
+      </div>
+
+      <!-- 參數微調 -->
+      <div class="control-group">
+        <div class="section-title">⚙️ 角度與色散調節</div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>入射角 (相對於法線)</span>
+            <span class="value" id="val-angle">48°</span>
+          </div>
+          <input type="range" id="slider-angle" min="30" max="75" value="48" oninput="updateAngle(this.value)">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>色散展開放大倍率</span>
+            <span class="value" id="val-dispersion">2.2x</span>
+          </div>
+          <input type="range" id="slider-dispersion" min="1.0" max="4.0" step="0.2" value="2.2" oninput="updateDispersion(this.value)">
+        </div>
+      </div>
+
+      <!-- 輔助開關 -->
+      <div class="control-group">
+        <div class="section-title">👁️ 視覺輔助開關</div>
+        <div class="toggle-row">
+          <span>🌊 顯示光線波動波長示意 (Wave)</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-waves" checked onchange="toggleWaveforms(this.checked)">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>顯示介面法線 (Normal)</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-normals" checked onchange="redraw()">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>標註光譜波長與因果鏈名稱</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-labels" checked onchange="redraw()">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>光子流動動態特效</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-particles" checked onchange="toggleAnimation(this.checked)">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 波長可視化對比圖卡 -->
+      <div class="wavelength-card">
+        <h3>🌊 紅光 vs 紫光 波長可視化對比</h3>
+        <div class="wave-diagram-container">
+          <svg viewBox="0 0 310 135" xmlns="http://www.w3.org/2000/svg">
+            <!-- 紅光波長示意 -->
+            <text x="6" y="16" fill="#f87171" font-size="11" font-weight="bold">🔴 紅光 (波長約 700 nm)</text>
+            <path d="M 10 38 Q 30 20, 50 38 T 90 38 T 130 38 T 170 38 T 210 38 T 250 38 T 290 38" fill="none" stroke="#ff3333" stroke-width="2.5" />
+            <!-- 波長箭頭標示 -->
+            <line x1="30" y1="20" x2="110" y2="20" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="2,2"/>
+            <polygon points="30,20 36,17 36,23" fill="#fca5a5"/>
+            <polygon points="110,20 104,17 104,23" fill="#fca5a5"/>
+            <text x="44" y="15" fill="#fecaca" font-size="9" font-weight="bold">波長 λ 較長 (大跨步)</text>
+
+            <!-- 紫光波長示意 -->
+            <text x="6" y="82" fill="#c084fc" font-size="11" font-weight="bold">🟣 紫光 (波長約 405 nm)</text>
+            <path d="M 10 102 Q 20 90, 30 102 T 50 102 T 70 102 T 90 102 T 110 102 T 130 102 T 150 102 T 170 102 T 190 102 T 210 102 T 230 102 T 250 102 T 270 102 T 290 102" fill="none" stroke="#ba33ff" stroke-width="2.5" />
+            <!-- 波長箭頭標示 -->
+            <line x1="20" y1="88" x2="60" y2="88" stroke="#d8b4fe" stroke-width="1.2" stroke-dasharray="2,2"/>
+            <polygon points="20,88 26,85 26,91" fill="#d8b4fe"/>
+            <polygon points="60,88 54,85 54,91" fill="#d8b4fe"/>
+            <text x="24" y="82" fill="#ede9fe" font-size="9" font-weight="bold">波長 λ 較短 (小碎步)</text>
+
+            <!-- 速度對比說明 -->
+            <line x1="10" y1="124" x2="300" y2="124" stroke="#334155" stroke-width="1"/>
+            <text x="10" y="132" fill="#94a3b8" font-size="9.5">👉 玻璃中光速：紅光 (約 1.98×10⁸) > 紫光 (約 1.95×10⁸ m/s)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 理化觀念速記卡 -->
+      <div class="concept-card">
+        <h3>📖 段考核心色散成因思考鏈</h3>
+        <ul>
+          <li><span class="highlight-red">紅光</span>：波長較長（約 700nm） → <strong>受介質阻擋較少</strong> → <strong>光速變慢較少</strong> → <strong>偏折角度最小</strong>。</li>
+          <li><span class="highlight-violet">紫光</span>：波長較短（約 405nm） → <strong>受介質阻擋較多</strong> → <strong>光速變慢較多</strong> → <strong>偏折角度最大</strong>。</li>
+          <li><strong>單色光</strong>通過三稜鏡只會發生折射偏折，<strong>不會</strong>再發生色散！</li>
+          <li><strong>白光是複合光</strong>：由紅、橙、黃、綠、藍、靛、紫等不同波長的光混合而成。</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('opticsCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+    const hudMessage = document.getElementById('hud-message');
+
+    // 狀態變數
+    let state = {
+      lightMode: 'white', // 'white', 'red', 'green', 'violet'
+      material: 'crown',  // 'crown', 'flint', 'water'
+      incidentAngleDeg: 48,
+      sourceYOffset: 0,
+      dispersionScale: 2.2,
+      showWaves: true,     // 是否顯示正弦波動
+      showNormals: true,
+      showLabels: true,
+      showParticles: true,
+      animating: true,
+      time: 0
+    };
+
+    // 常用材料基礎折射率
+    const materialData = {
+      crown: { baseN: 1.515, cauchyB: 0.009, name: '冕牌玻璃 (標準)' },
+      flint: { baseN: 1.625, cauchyB: 0.016, name: '火石玻璃 (強色散)' },
+      water: { baseN: 1.333, cauchyB: 0.004, name: '水稜鏡 (弱偏折)' }
+    };
+
+    // 七彩光譜定義
+    const SPECTRUM = [
+      { name: '紅光 (Red)', short: '紅', lambda: 700, wavePx: 38, color: '#ff2222', glow: 'rgba(255, 34, 34, 0.9)', speedText: '波長最長 → 變慢較少 → 偏折最小' },
+      { name: '橙光 (Orange)', short: '橙', lambda: 620, wavePx: 34, color: '#ff8800', glow: 'rgba(255, 136, 0, 0.9)', speedText: '波長 620nm' },
+      { name: '黃光 (Yellow)', short: '黃', lambda: 580, wavePx: 30, color: '#ffea00', glow: 'rgba(255, 234, 0, 0.9)', speedText: '波長 580nm' },
+      { name: '綠光 (Green)', short: '綠', lambda: 530, wavePx: 26, color: '#00ff44', glow: 'rgba(0, 255, 68, 0.9)', speedText: '波長 530nm' },
+      { name: '藍光 (Blue)', short: '藍', lambda: 480, wavePx: 22, color: '#00d0ff', glow: 'rgba(0, 208, 255, 0.9)', speedText: '波長 480nm' },
+      { name: '靛光 (Indigo)', short: '靛', lambda: 440, wavePx: 19, color: '#4455ff', glow: 'rgba(68, 85, 255, 0.9)', speedText: '波長 440nm' },
+      { name: '紫光 (Violet)', short: '紫', lambda: 405, wavePx: 16, color: '#c026d3', glow: 'rgba(192, 38, 211, 0.9)', speedText: '波長最短 → 變慢較多 → 偏折最大' }
+    ];
+
+    // 幾何形狀定義
+    let prism = {
+      centerX: 0,
+      centerY: 0,
+      sideLength: 260,
+      vertices: [],
+      edges: []
+    };
+
+    let screenWall = {
+      x: 0,
+      topY: 0,
+      bottomY: 0
+    };
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      prism.centerX = w * 0.44;
+      prism.centerY = h * 0.52;
+      prism.sideLength = Math.min(w * 0.28, h * 0.46);
+
+      const hTriangle = prism.sideLength * Math.sqrt(3) / 2;
+      const A = { x: prism.centerX, y: prism.centerY - hTriangle * (2/3) };
+      const B = { x: prism.centerX - prism.sideLength / 2, y: prism.centerY + hTriangle * (1/3) };
+      const C = { x: prism.centerX + prism.sideLength / 2, y: prism.centerY + hTriangle * (1/3) };
+      prism.vertices = [A, B, C];
+
+      prism.edges = [
+        { name: 'AB', p1: A, p2: B },
+        { name: 'AC', p1: A, p2: C },
+        { name: 'BC', p1: B, p2: C }
+      ];
+
+      prism.edges.forEach(e => {
+        const vx = e.p2.x - e.p1.x;
+        const vy = e.p2.y - e.p1.y;
+        let nx = -vy;
+        let ny = vx;
+        const len = Math.hypot(nx, ny);
+        nx /= len;
+        ny /= len;
+
+        const midX = (e.p1.x + e.p2.x) / 2;
+        const midY = (e.p1.y + e.p2.y) / 2;
+        if (nx * (midX - prism.centerX) + ny * (midY - prism.centerY) < 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+        e.normal = { x: nx, y: ny };
+      });
+
+      screenWall.x = w * 0.88;
+      screenWall.topY = h * 0.10;
+      screenWall.bottomY = h * 0.90;
+
+      redraw();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function getRefractiveIndex(lambdaNm) {
+      const mat = materialData[state.material];
+      const base = mat.baseN;
+      const deltaLambda = (530 - lambdaNm) / 100;
+      const dispersion = (mat.cauchyB * 1.5) * deltaLambda * state.dispersionScale;
+      return base + dispersion;
+    }
+
+    function lineIntersection(p1, p2, p3, p4) {
+      const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+      const x3 = p3.x, y3 = p3.y, x4 = p4.x, y4 = p4.y;
+      const denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+      if (Math.abs(denom) < 1e-6) return null;
+
+      const ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+      const ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+
+      if (ua > 0.0001 && ub >= 0 && ub <= 1) {
+        return {
+          x: x1 + ua * (x2 - x1),
+          y: y1 + ua * (y2 - y1),
+          t: ua
+        };
+      }
+      return null;
+    }
+
+    function refract(rayDir, normal, n1, n2) {
+      let n = { x: normal.x, y: normal.y };
+      let dot = rayDir.x * n.x + rayDir.y * n.y;
+      if (dot > 0) {
+        n.x = -n.x;
+        n.y = -n.y;
+        dot = -dot;
+      }
+
+      const eta = n1 / n2;
+      const cosI = -dot;
+      const sinT2 = eta * eta * (1.0 - cosI * cosI);
+
+      if (sinT2 > 1.0) {
+        const reflDir = {
+          x: rayDir.x - 2 * dot * n.x,
+          y: rayDir.y - 2 * dot * n.y
+        };
+        const len = Math.hypot(reflDir.x, reflDir.y);
+        return { tir: true, dir: { x: reflDir.x / len, y: reflDir.y / len } };
+      }
+
+      const cosT = Math.sqrt(1.0 - sinT2);
+      const refrDir = {
+        x: eta * rayDir.x + (eta * cosI - cosT) * n.x,
+        y: eta * rayDir.y + (eta * cosI - cosT) * n.y
+      };
+      const len = Math.hypot(refrDir.x, refrDir.y);
+      return { tir: false, dir: { x: refrDir.x / len, y: refrDir.y / len } };
+    }
+
+    function getSourceRay() {
+      const [A, B] = prism.vertices;
+      const targetPoint = {
+        x: A.x * 0.45 + B.x * 0.55,
+        y: A.y * 0.45 + B.y * 0.55 + state.sourceYOffset
+      };
+
+      const normAB = prism.edges[0].normal;
+      const normAngle = Math.atan2(normAB.y, normAB.x);
+      const inwardAngle = normAngle + Math.PI;
+
+      const rayAngle = inwardAngle - (state.incidentAngleDeg * Math.PI / 180);
+      const rayDir = { x: Math.cos(rayAngle), y: Math.sin(rayAngle) };
+
+      const dist = 260;
+      const sourcePos = {
+        x: targetPoint.x - rayDir.x * dist,
+        y: targetPoint.y - rayDir.y * dist
+      };
+
+      return {
+        pos: sourcePos,
+        dir: rayDir,
+        targetPoint: targetPoint,
+        normalAB: normAB
+      };
+    }
+
+    function redraw() {
+      const rect = container.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      state.showNormals = document.getElementById('toggle-normals').checked;
+      state.showLabels = document.getElementById('toggle-labels').checked;
+      state.showWaves = document.getElementById('toggle-waves').checked;
+
+      drawBackgroundGrid(w, h);
+      drawScreen(w, h);
+      drawPrism();
+      traceAndDrawLight(w, h);
+      drawFlashlight();
+    }
+
+    function drawBackgroundGrid(w, h) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+      const step = 40;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPrism() {
+      const [A, B, C] = prism.vertices;
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(B.x, B.y);
+      ctx.lineTo(C.x, C.y);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(B.x, A.y, C.x, C.y);
+      grad.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+      grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.12)');
+      grad.addColorStop(1, 'rgba(203, 213, 225, 0.25)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`頂角 60° (${materialData[state.material].name})`, A.x, A.y - 12);
+
+      ctx.restore();
+    }
+
+    function drawScreen(w, h) {
+      ctx.save();
+      const sx = screenWall.x;
+      const sy1 = screenWall.topY;
+      const sy2 = screenWall.bottomY;
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx + 5, sy1);
+      ctx.lineTo(sx + 5, sy2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy1);
+      ctx.lineTo(sx, sy2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(sx + 24, (sy1 + sy2) / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⬜ 白色接收光屏 (彩虹投影處)', 0, 0);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawFlashlight() {
+      const ray = getSourceRay();
+      const p = ray.pos;
+      const angle = Math.atan2(ray.dir.y, ray.dir.x);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(angle);
+
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-45, -12, 35, 24, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.moveTo(-10, -18);
+      ctx.lineTo(8, -26);
+      ctx.lineTo(8, 26);
+      ctx.lineTo(-10, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const glowGrad = ctx.createRadialGradient(8, 0, 2, 8, 0, 22);
+      let beamColor = '255, 255, 255';
+      if (state.lightMode === 'red') beamColor = '255, 50, 50';
+      if (state.lightMode === 'green') beamColor = '50, 255, 80';
+      if (state.lightMode === 'violet') beamColor = '200, 50, 255';
+
+      glowGrad.addColorStop(0, `rgba(${beamColor}, 1)`);
+      glowGrad.addColorStop(1, `rgba(${beamColor}, 0)`);
+      ctx.fillStyle = glowGrad;
+      ctx.beginPath();
+      ctx.arc(8, 0, 24, -Math.PI/2, Math.PI/2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 繪製沿著光線方向的波動正弦波
+    function drawSineWaveRay(p1, p2, waveLengthPx, color, glow) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 5) return;
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const nx = -uy;
+      const ny = ux;
+
+      const amplitude = 4.5;
+      const phase = -(state.time * 0.005 * 2 * Math.PI);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+
+      const step = 4;
+      for (let s = 0; s <= dist; s += step) {
+        const offset = amplitude * Math.sin((s / waveLengthPx) * 2 * Math.PI + phase);
+        const px = p1.x + ux * s + nx * offset;
+        const py = p1.y + uy * s + ny * offset;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function traceAndDrawLight(w, h) {
+      const sourceRay = getSourceRay();
+      const [edgeAB, edgeAC, edgeBC] = prism.edges;
+
+      let activeSpectrum = [];
+      if (state.lightMode === 'white') {
+        activeSpectrum = SPECTRUM;
+      } else if (state.lightMode === 'red') {
+        activeSpectrum = [SPECTRUM[0]];
+      } else if (state.lightMode === 'green') {
+        activeSpectrum = [SPECTRUM[3]];
+      } else if (state.lightMode === 'violet') {
+        activeSpectrum = [SPECTRUM[6]];
+      }
+
+      // 入射面交點
+      const hit1 = lineIntersection(
+        sourceRay.pos,
+        { x: sourceRay.pos.x + sourceRay.dir.x * 2000, y: sourceRay.pos.y + sourceRay.dir.y * 2000 },
+        edgeAB.p1,
+        edgeAB.p2
+      );
+
+      if (!hit1) {
+        ctx.save();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.beginPath();
+        ctx.moveTo(sourceRay.pos.x, sourceRay.pos.y);
+        ctx.lineTo(sourceRay.pos.x + sourceRay.dir.x * 1000, sourceRay.pos.y + sourceRay.dir.y * 1000);
+        ctx.stroke();
+        ctx.restore();
+        hudMessage.textContent = '💡 提示：光束未射中稜鏡，請拖曳手電筒瞄準稜鏡左側面';
+        return;
+      }
+
+      // 繪製入射光束 (白光粗束)
+      ctx.save();
+      ctx.lineWidth = 5.5;
+      ctx.strokeStyle = state.lightMode === 'white' ? 'rgba(255, 255, 255, 0.95)' : activeSpectrum[0].color;
+      ctx.shadowColor = state.lightMode === 'white' ? 'rgba(255, 255, 255, 0.8)' : activeSpectrum[0].glow;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(sourceRay.pos.x, sourceRay.pos.y);
+      ctx.lineTo(hit1.x, hit1.y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px sans-serif';
+      const midIncident = { x: (sourceRay.pos.x + hit1.x) / 2, y: (sourceRay.pos.y + hit1.y) / 2 - 12 };
+      ctx.fillText(state.lightMode === 'white' ? '☀️ 太陽光 (白光複合波)' : '單色光束', midIncident.x, midIncident.y);
+
+      if (state.showNormals) {
+        drawNormalLine(hit1, edgeAB.normal, `法線 N1 (入射角 ${state.incidentAngleDeg}°)`);
+      }
+      ctx.restore();
+
+      let screenHits = [];
+      let hadTIR = false;
+
+      activeSpectrum.forEach((spec, index) => {
+        const nPrism = getRefractiveIndex(spec.lambda);
+
+        // 第一次折射 (空氣 -> 稜鏡)
+        const refr1 = refract(sourceRay.dir, edgeAB.normal, 1.0, nPrism);
+        if (refr1.tir) {
+          hadTIR = true;
+          return;
+        }
+
+        // 內部光路
+        const insideRayStart = {
+          x: hit1.x + refr1.dir.x * 0.1,
+          y: hit1.y + refr1.dir.y * 0.1
+        };
+        const insideRayEnd = {
+          x: hit1.x + refr1.dir.x * 2000,
+          y: hit1.y + refr1.dir.y * 2000
+        };
+
+        let hit2 = lineIntersection(insideRayStart, insideRayEnd, edgeAC.p1, edgeAC.p2);
+        let hitEdge = edgeAC;
+
+        if (!hit2) {
+          hit2 = lineIntersection(insideRayStart, insideRayEnd, edgeBC.p1, edgeBC.p2);
+          hitEdge = edgeBC;
+        }
+
+        if (!hit2) return;
+
+        // 繪製稜鏡內部光線 (玻璃中波長變短)
+        if (state.showWaves) {
+          // 玻璃中波長因折射率壓縮：lambda' = lambda / n
+          drawSineWaveRay(hit1, hit2, spec.wavePx / nPrism, spec.color, spec.glow);
+        } else {
+          ctx.save();
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = spec.color;
+          ctx.shadowColor = spec.glow;
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.moveTo(hit1.x, hit1.y);
+          ctx.lineTo(hit2.x, hit2.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 第二次折射 (稜鏡 -> 空氣)
+        const refr2 = refract(refr1.dir, hitEdge.normal, nPrism, 1.0);
+
+        if (refr2.tir) {
+          hadTIR = true;
+          ctx.save();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = spec.color;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(hit2.x, hit2.y);
+          ctx.lineTo(hit2.x + refr2.dir.x * 120, hit2.y + refr2.dir.y * 120);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        if (state.showNormals && (index === 0 || index === Math.floor(activeSpectrum.length / 2))) {
+          drawNormalLine(hit2, hitEdge.normal, index === 0 ? '法線 N2' : '');
+        }
+
+        const screenLineP1 = { x: screenWall.x, y: screenWall.topY };
+        const screenLineP2 = { x: screenWall.x, y: screenWall.bottomY };
+
+        const screenHit = lineIntersection(
+          hit2,
+          { x: hit2.x + refr2.dir.x * 2000, y: hit2.y + refr2.dir.y * 2000 },
+          screenLineP1,
+          screenLineP2
+        );
+
+        const endPoint = screenHit ? screenHit : {
+          x: hit2.x + refr2.dir.x * 600,
+          y: hit2.y + refr2.dir.y * 600
+        };
+
+        if (screenHit) {
+          screenHits.push({ y: screenHit.y, spec: spec });
+        }
+
+        // 繪製射出稜鏡的彩色色散光線 (支援波長正弦波示意)
+        if (state.showWaves) {
+          drawSineWaveRay(hit2, endPoint, spec.wavePx, spec.color, spec.glow);
+        } else {
+          ctx.save();
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = spec.color;
+          ctx.shadowColor = spec.glow;
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.moveTo(hit2.x, hit2.y);
+          ctx.lineTo(endPoint.x, endPoint.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 光粒子
+        if (state.showParticles && state.animating && !state.showWaves) {
+          drawFlowingParticles(hit2, endPoint, spec.color, index);
+        }
+
+        // 標註顏色波長與因果鏈
+        if (state.showLabels) {
+          ctx.save();
+          const labelDist = 0.48;
+          const lx = hit2.x + (endPoint.x - hit2.x) * labelDist;
+          const ly = hit2.y + (endPoint.y - hit2.y) * labelDist;
+
+          ctx.fillStyle = spec.color;
+          ctx.font = 'bold 12px sans-serif';
+          ctx.shadowColor = '#000';
+          ctx.shadowBlur = 6;
+
+          let labelText = spec.short;
+          if (index === 0) {
+            labelText += ' (~700nm：波長較長 → 受阻少、光速變慢少 → 偏折最小)';
+          } else if (index === activeSpectrum.length - 1) {
+            labelText += ' (~405nm：波長較短 → 受阻多、光速變慢多 → 偏折最大)';
+          } else if (state.lightMode !== 'white') {
+            labelText += ` (${spec.lambda}nm)`;
+          }
+
+          ctx.fillText(labelText, lx + 8, ly + (index % 2 === 0 ? -6 : 16));
+          ctx.restore();
+        }
+      });
+
+      if (screenHits.length > 0) {
+        drawSpectrumOnScreen(screenHits);
+        hudMessage.textContent = '🌈 成功色散！紅光波長長、受阻少、光速變慢少 → 偏折最小；紫光波長短、受阻多、變慢多 → 偏折最大！';
+      } else if (hadTIR) {
+        hudMessage.textContent = '⚠️ 提示：在此入射角下光線於介面發生「全反射 (TIR)」，無法折射出稜鏡。請點擊「最佳色散示範視角」按鈕重設。';
+      }
+    }
+
+    function drawNormalLine(hitPoint, normal, text) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+
+      const len = 70;
+      ctx.beginPath();
+      ctx.moveTo(hitPoint.x - normal.x * len, hitPoint.y - normal.y * len);
+      ctx.lineTo(hitPoint.x + normal.x * len, hitPoint.y + normal.y * len);
+      ctx.stroke();
+
+      if (text) {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+        ctx.font = '11px sans-serif';
+        ctx.setLineDash([]);
+        ctx.fillText(text, hitPoint.x + normal.x * (len + 14), hitPoint.y + normal.y * (len + 14));
+      }
+      ctx.restore();
+    }
+
+    function drawSpectrumOnScreen(screenHits) {
+      ctx.save();
+      const sx = screenWall.x;
+      const sorted = screenHits.slice().sort((a, b) => a.y - b.y);
+
+      if (sorted.length === 1) {
+        const hit = sorted[0];
+        ctx.fillStyle = hit.spec.color;
+        ctx.shadowColor = hit.spec.glow;
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.ellipse(sx, hit.y, 5, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`📍 ${hit.spec.name}`, sx + 14, hit.y + 4);
+      } else {
+        const topY = sorted[0].y;
+        const bottomY = sorted[sorted.length - 1].y;
+
+        const grad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        sorted.forEach(item => {
+          const ratio = (item.y - topY) / (bottomY - topY || 1);
+          grad.addColorStop(Math.min(1, Math.max(0, ratio)), item.spec.color);
+        });
+
+        ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 18;
+        ctx.fillRect(sx - 4, topY - 10, 10, (bottomY - topY) + 20);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('🌈 連續七彩光譜', sx + 18, (topY + bottomY) / 2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawFlowingParticles(p1, p2, color, index) {
+      const speed = 0.0018;
+      const t = ((state.time * speed + index * 0.15) % 1.0);
+
+      const px = p1.x + (p2.x - p1.x) * t;
+      const py = p1.y + (p2.y - p1.y) * t;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function animate(currentTime) {
+      state.time = currentTime;
+      if (state.animating && (state.showParticles || state.showWaves)) {
+        redraw();
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // ======================
+    // 介面交互控制項
+    // ======================
+    function setLightMode(mode) {
+      state.lightMode = mode;
+      document.querySelectorAll('#btn-sunlight, #btn-red, #btn-green, #btn-violet').forEach(b => b.classList.remove('active'));
+      if (mode === 'white') document.getElementById('btn-sunlight').classList.add('active');
+      if (mode === 'red') document.getElementById('btn-red').classList.add('active');
+      if (mode === 'green') document.getElementById('btn-green').classList.add('active');
+      if (mode === 'violet') document.getElementById('btn-violet').classList.add('active');
+      redraw();
+    }
+
+    function setMaterial(mat) {
+      state.material = mat;
+      document.querySelectorAll('#btn-flint, #btn-crown, #btn-water').forEach(b => b.classList.remove('active'));
+      if (mat === 'crown') document.getElementById('btn-crown').classList.add('active');
+      if (mat === 'flint') document.getElementById('btn-flint').classList.add('active');
+      if (mat === 'water') document.getElementById('btn-water').classList.add('active');
+      redraw();
+    }
+
+    function updateAngle(val) {
+      state.incidentAngleDeg = parseFloat(val);
+      document.getElementById('val-angle').textContent = `${val}°`;
+      redraw();
+    }
+
+    function updateDispersion(val) {
+      state.dispersionScale = parseFloat(val);
+      document.getElementById('val-dispersion').textContent = `${val}x`;
+      redraw();
+    }
+
+    function toggleWaveforms(checked) {
+      state.showWaves = checked;
+      redraw();
+    }
+
+    function toggleAnimation(checked) {
+      state.showParticles = checked;
+      state.animating = checked;
+      redraw();
+    }
+
+    function resetToSweetSpot() {
+      state.incidentAngleDeg = 48;
+      state.sourceYOffset = 0;
+      state.dispersionScale = 2.2;
+      state.showWaves = true;
+      document.getElementById('slider-angle').value = 48;
+      document.getElementById('val-angle').textContent = '48°';
+      document.getElementById('slider-dispersion').value = 2.2;
+      document.getElementById('val-dispersion').textContent = '2.2x';
+      document.getElementById('toggle-waveforms').checked = true;
+      setMaterial('crown');
+      setLightMode('white');
+      redraw();
+    }
+
+    // ======================
+    // 畫布滑鼠與觸控直接拖曳
+    // ======================
+    let isDragging = false;
+
+    function handlePointerDown(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const mouseX = clientX - rect.left;
+
+      if (mouseX < prism.centerX + 20) {
+        isDragging = true;
+        handlePointerMove(e);
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!isDragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const mouseX = clientX - rect.left;
+      const mouseY = clientY - rect.top;
+
+      const [A, B] = prism.vertices;
+      const targetPoint = {
+        x: A.x * 0.45 + B.x * 0.55,
+        y: A.y * 0.45 + B.y * 0.55
+      };
+
+      const dx = targetPoint.x - mouseX;
+      const dy = targetPoint.y - mouseY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 20) return;
+
+      const rayDir = { x: dx / dist, y: dy / dist };
+      const normAB = prism.edges[0].normal;
+      const inwardNormal = { x: -normAB.x, y: -normAB.y };
+
+      const dot = Math.max(-1, Math.min(1, rayDir.x * inwardNormal.x + rayDir.y * inwardNormal.y));
+      let angleDeg = Math.round((Math.acos(dot) * 180) / Math.PI);
+
+      angleDeg = Math.max(30, Math.min(75, angleDeg));
+      state.incidentAngleDeg = angleDeg;
+      document.getElementById('slider-angle').value = angleDeg;
+      document.getElementById('val-angle').textContent = `${angleDeg}°`;
+
+      redraw();
+    }
+
+    function handlePointerUp() {
+      isDragging = false;
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
+    window.addEventListener('touchmove', (e) => { handlePointerMove(e); }, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+
+    resizeCanvas();
+  </script>
+</body>
+</html>
